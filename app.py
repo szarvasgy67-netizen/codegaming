@@ -23,18 +23,19 @@ def add_xp(points):
 @st.cache_data
 def get_base_data():
     tranzakciok = pd.DataFrame({
-        'tranzakcio_id':,
-        'ugyfel_id':,
+        'tranzakcio_id': list(range(101, 107)),
+        'ugyfel_id': list((1, 2, 1, 3, 4, 2)),
         'kategoria': ['Elektronika', 'Könyv', 'Elektronika', 'Utalás', 'Divat', 'Utalás'],
         'osszeg_huf': [150000, 8500, 320000, 500000, 25000, None],
         'statusz': ['Sikeres', 'Sikeres', 'Sikeres', 'Függőben', 'Sikeres', 'Hibás']
     })
     ugyfelek = pd.DataFrame({
-        'ugyfel_id':,
+        'ugyfel_id': list(range(1, 5)),
         'nev': ['Kovács Anna', 'Nagy Péter', 'Tóth Gábor', 'Kiss Mária'],
         'szint': ['VIP', 'Normál', 'VIP', 'Normál']
     })
     return tranzakciok, ugyfelek
+
 
 df_tranzakciok, df_ugyfelek = get_base_data()
 
