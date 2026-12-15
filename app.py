@@ -450,10 +450,10 @@ with tab7:
         else:
             st.error("❌ A sorrend még nem stimmel! Nézd meg a fenti kártyákon a mondatrészeket.")
 
-# --- 8. FÜL: JÁTÉKOS ALGORITMUS ARÉNA ---
+ó# --- 8. FÜL: JÁTÉKOS ALGORITMUS ARÉNA (1/2 rész) ---
 with tab8:
     st.header("🧠 Algoritmus Aréna: Hogyan gondolkodik a gép villámgyorsan?")
-    st.write("Az egyetemi algoritmusokat itt nem száraz matekkal, hanem **valós fintech sebesség-tesztekkel és interaktív léptetéssel** érted meg!")
+    st.write("Az egyetemi algoritmusokat itt nem száraz matekkal, hanem **lépésről lépésre lebontott gépi működéssel és sebesség-tesztekkel** érted meg!")
 
     algo_topic = st.selectbox(
         "Válassz egy kulcsfontosságú algoritmust / elvet:",
@@ -503,21 +503,28 @@ with tab8:
     # === 2. HASH MAP / DICTIONARY ===
     elif "Hash Map" in algo_topic:
         st.subheader("⚡ Hash Map (Python `dict` / Java `HashMap`): Azonnali találat")
-        st.info("💡 **Alapelv:** A lista (`list`) olyan, mint egy kupac számla az asztalon: végig kell túrni. A Hash Map (`dict` / `set`) olyan, mint egy iratrendező fiók pontos címkével: **1 lépésből (`O(1)`)** megvan az adat!")
+        st.info("💡 **Alapelv:** A lista (`list`) olyan, mint egy kupac számla az asztalon: végig kell túrni. A Hash Map (`dict` / `set`) egy **matematikai postafiók-rendszer**, ami keresgélés nélkül azonnal a pontos fiókra ugrik!")
+
+        with st.expander("⚙️ Hogyan csinálja ezt a gép? (A Hash-függvény titka)", expanded=True):
+            st.markdown("""
+            1. **Matematikai ujjlenyomat (Hash):** Amikor beteszed a `"4532-8811"` kártyaszámot a `set`-be, a gép egy villámgyors képlettel (Hash-függvénnyel) kiszámol belőle egy **memória-fiók számot** (pl. `42-es fiók`), és beteszi oda.
+            2. **Nincs végigolvasás kereséskor:** Amikor 5 perc múlva megkérdezed: *„Benne van a `4532-8811`?”*, a gép **nem kezdi el elölről olvasni** a 100.000 kártyát!
+            3. **Azonnali ugrás (`O(1)`):** Újra lefuttatja ugyanazt a képletet, megkapja, hogy `42-es fiók`, benéz a 42-es fiókba, és **1etlen lépésből** megmondja, hogy ott van-e. Akár 100 elem van, akár 100 millió, mindig 1 ugrás!
+            """)
 
         col1, col2 = st.columns(2)
         with col1:
             st.error("🐢 **Lassú lista-keresés (`O(n)`)**")
-            st.code("tiltott_kartyak = ['1111', '2222', ...]\nif kartya in tiltott_kartyak: # Végignézi mindet!", language="python")
+            st.code("tiltott_kartyak = ['1111', '2222', ...]\nif kartya in tiltott_kartyak: # 1-től 100.000-ig egyesével nézi!", language="python")
         with col2:
             st.success("⚡ **Villámgyors Hash Set (`O(1)`)**")
-            st.code("tiltott_set = {'1111', '2222', ...}\nif kartya in tiltott_set: # Azonnali ugrás!", language="python")
+            st.code("tiltott_set = {'1111', '2222', ...}\nif kartya in tiltott_set: # Kiszámolja a fiókot és odaugrik!", language="python")
 
         q_hash = st.radio(
             "Egy fizetési kapun másodpercenként 5.000 kártyát ellenőrzünk egy 100.000 elemű tiltólistán. Melyik adatszerkezetet használod?",
             [
                 "A) Sima Python `list` vagy Java `ArrayList`.",
-                "B) Hash-alapú `set` vagy `dict` (`HashMap`), mert a keresési ideje független a mérettől.",
+                "B) Hash-alapú `set` vagy `dict` (`HashMap`), mert a fiók-számítás miatt 1 lépésből megtalálja az adatot.",
                 "C) Szöveges fájlt minden kérésnél."
             ],
             key="hash_q"
@@ -528,22 +535,27 @@ with tab8:
                 add_xp(30)
             else:
                 st.error("❌ Listánál 100.000 elem átvizsgálása minden egyes fizetésnél lefagyasztaná a szervert.")
-
     # === 3. BIG-O SEBESSÉGMÉRŐ ===
     elif "Big-O" in algo_topic:
         st.subheader("🐢 Big-O Komplexitás: Hány műveletet végez a gép?")
         st.write("Húzd a csúszkát, és nézd meg, hogyan robban fel a műveletszám, ha **ciklusba ágyazol egy másik ciklust (`O(n²)`)**!")
 
+        with st.expander("⚙️ Miért ennyire lassú a dupla ciklus, és hogyan csinálja gyorsan az SQL / Pandas?", expanded=True):
+            st.markdown("""
+            * **Mi a baj a dupla ciklussal (`O(n²)`)?** Képzelj el 1.000 ügyfelet és 1.000 számlát két külön papírkupacban. A dupla ciklus megfogja az **1. ügyfelet**, és egyesével végignézi mind az **1.000 számlát**. Aztán megfogja a **2. ügyfelet**, és megint végignézi mind az **1.000 számlát**. Ez `1.000 × 1.000 = 1.000.000` összehasonlítás!
+            * **Hogyan gyorsítja fel a `JOIN` / `merge()` (`O(n)`-re)?** Előbb csinál a számlákból egy **Hash Map (postafiók) indexet** ügyfél-ID alapján (`1.000 lépés`). Ezután végigmegy az ügyfeleken, és mindegyikhez **1 ugrással** kiveszi a fiókból a számláit (`1.000 lépés`). Összesen `2.000 lépés` az `1.000.000` helyett!
+            """)
+
         n_elems = st.slider("Adatsorok száma (N):", min_value=10, max_value=10000, value=1000, step=100)
 
         m1, m2, m3 = st.columns(3)
         m1.metric("⚡ O(1) - Hash lookup", "1 művelet", "Azonnali")
-        m2.metric("🚗 O(n) - Egy ciklus", f"{n_elems:,} művelet", "Lineáris (OK)")
+        m2.metric("🚗 O(n) - Indexelt JOIN", f"{n_elems*2:,} művelet", "Lineáris (Villámgyors)")
         m3.metric("💥 O(n²) - Dupla ciklus", f"{n_elems**2:,} művelet", "Veszélyes!", delta_color="inverse")
 
         st.code("""# VESZÉLYES O(n²) MINTA (Ciklus a ciklusban):
-for u in ugyfelek:          # 10.000-szer fut
-    for t in tranzakciok:   # 10.000-szer fut -> 100.000.000 lépés!
+for u in ugyfelek:          # 1.000-szer fut
+    for t in tranzakciok:   # Minden körben 1.000-szer fut -> 1.000.000 lépés!
         if u.id == t.ugyfel_id: ...""", language="python")
 
         q_bigo = st.radio(
@@ -566,13 +578,21 @@ for u in ugyfelek:          # 10.000-szer fut
     # === 4. REKURZIÓ ===
     elif "Rekurzió" in algo_topic:
         st.subheader("🔄 Rekurzió: Amikor egy függvény önmagát hívja meg")
-        st.info("💡 **Alapelv:** Mint az orosz matrjoska baba. Akkor használjuk, ha nem tudjuk előre, milyen mély a szerkezet (pl. mappák a mappákban, vagy cégcsoport leányvállalatai).")
+        st.info("💡 **Alapelv:** Akkor használjuk, ha egy fa-szerkezetben nem tudjuk előre, milyen mélyre kell lemenni (pl. mappák a mappákban, vagy leányvállalatok alatt lévő újabb cégek).")
+
+        with st.expander("⚙️ Mi történik a gép memóriájában rekurzió közben? (A Hívási Verem / Call Stack)", expanded=True):
+            st.markdown("""
+            1. **Lefelé menet (Feladatok félretétele):** A `mappa_meret("Céges_Adatok")` elindul, látja, hogy van benne egy `"2026"` almappa. Félreteszi a számolást egy **várólistára (Call Stack)**, és elindítja önmagát a `"2026"` mappára.
+            2. **Eléri az alját (Base Case / Kilépési pont):** A `"2026"` mappában már nincs több almappa! Itt megáll a lefelé ásás, és visszaadja a saját méretét (`50 MB`).
+            3. **Visszafelé menet (Összeadás):** A félretett `"Céges_Adatok"` megkapja az `50 MB`-ot, hozzáadja a saját fájljai méretét (`10 MB`), és kész a `60 MB`-os végeredmény!
+            * **Miért jobb ez, mint a `for` ciklus?** Mert egy sima `for` ciklussal csak 1 szint mélyre látnál be, de nem tudod előre, hogy 2 vagy 15 almappa van egymásba ágyazva!
+            """)
 
         st.code("""def mappa_meret(mappa):
     osszeg = mappa.sajat_meret
     for almappa in mappa.almappak:
-        osszeg += mappa_meret(almappa)  # <--- ÖNMAGÁT HÍVJA MEG!
-    return osszeg  # Kilépési pont, ha nincs több almappa""", language="python")
+        osszeg += mappa_meret(almappa)  # <--- Félreteszi a jelenlegit, és lejjebb ás!
+    return osszeg                       # <--- Kilépési pont (Base Case), ha nincs több almappa""", language="python")
 
         q_rec = st.radio(
             "Mi a legfontosabb szabály minden rekurzív algoritmusnál, különben `RecursionError` (végtelen hívás) lesz a vége?",
@@ -585,7 +605,7 @@ for u in ugyfelek:          # 10.000-szer fut
         )
         if st.button("🔄 Rekurzió ellenőrzése (+30 XP)", key="rec_btn"):
             if q_rec.startswith("A)"):
-                st.success("🎯 **Tökéletes! (+30 XP)** Kilépési feltétel nélkül a rekurzió megtölti a memóriát (Stack Overflow)!")
+                st.success("🎯 **Tökéletes! (+30 XP)** Kilépési feltétel nélkül a rekurzió megtölti a várólistát (Stack Overflow)!")
                 add_xp(30)
             else:
                 st.error("❌ Kilépési feltétel (Base Case) nélkül a függvény a végtelenségig hívná önmagát.")
