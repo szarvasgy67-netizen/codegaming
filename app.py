@@ -1,6 +1,8 @@
 import random
 import pandas as pd
 import streamlit as st
+from rosetta_bank import ROSETTA_MISSIONS
+
 
 from tasks import (
     ARCHITECTURE_GUIDE,
