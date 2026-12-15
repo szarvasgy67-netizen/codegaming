@@ -408,38 +408,138 @@ with tab7:
             "opciok": ["A) Csökkenő sorrendet (legnagyobbtól a legkisebbig).", "B) Növekvő sorrendet.", "C) A tábla leírását."],
             "helyes": "A)"
         },
-        "7. 🔀 DÖNTÉS / ELÁGAZÁS (VIP vagy Normál?)": {
-            "sztori": "Ha az összeg > 200.000 Ft, legyen 'VIP', különben 'Normál'!",
+# --- 7. FÜL: TOP 90% PARANCSOK + NYELVTANI MONDATELEMZŐ (1/2 rész) ---
+with tab7:
+    st.header("⚡ A Programozás 90%-a: Top Parancsok & Nyelvtani Röntgen")
+    st.write("A programozás pont olyan, mint a nyelvtan: ha tudod, hol az **Alany**, az **Állítmány** és a **Tárgy**, bármilyen kódot azonnal összeraksz!")
+
+    with st.expander("📖 Nyelvtani Röntgen: Alany, Állítmány, Tárgy a 4 nyelvben (Kattints a puskához!)", expanded=True):
+        st.markdown("""
+
+        | Nyelv | Mondatszerkezet (Szórend) | Példa mondatrészekre bontva |
+        | :--- | :--- | :--- |
+        | **🐍 Python** | `ALANY . ÁLLÍTMÁNY ( TÁRGY )` | **`df`** *(Alany)* **`.groupby`** *(Állítmány)* **`('kategoria')`** *(Tárgy)* |
+        | **🗄️ SQL** | `ÁLLÍTMÁNY + TÁRGY + HELYHATÁROZÓ + FELTÉTEL` | **`SELECT`** *(Állítmány)* **`nev`** *(Tárgy)* **`FROM ugyfelek`** *(Honnan?)* **`WHERE ...`** *(Feltétel)* |
+        | **☕ Java** | `ALANY . ÁLLÍTMÁNY ( BEMENET -> KIMENET )` | **`stream`** *(Alany)* **`.map`** *(Állítmány)* **`(ar -> ar * 1.27)`** *(Miből -> Mi lesz)* |
+        | **📊 DAX** | `ÚJ ALANY = ÁLLÍTMÁNY ( TÁRGY , FELTÉTEL )` | **`VIP =`** *(Új fogalom)* **`CALCULATE`** *(Állítmány)* **`(SUM(...), Szint="VIP")`** *(Mit, Milyen feltétellel)* |
+        """)
+
+    TOP_90_COMMANDS = {
+        "1. 🎯 SZŰRÉS (Csak a VIP tételek kellenek)": {
+            "sztori": "A főnök csak a 100.000 Ft feletti tranzakciókat akarja látni.",
             "parancsok": {
-                "🐍 Python": ("np.where(df['osszeg'] > 200000, 'VIP', 'Normál')", "Vagy egysoros Python: `'VIP' if x > 200000 else 'Normál'`"),
-                "🗄️ SQL": ("CASE WHEN osszeg > 200000 THEN 'VIP' ELSE 'Normál' END", "Az SQL-ben a `CASE WHEN ... END` a feltételes elágazás."),
-                "☕ Java": ("String szint = (osszeg > 200000) ? \"VIP\" : \"Normál\";", "Klasszikus `if / else` vagy rövidített `? :` operátor."),
-                "📊 Power BI (DAX)": ("IF(Tabla[osszeg] > 200000, \"VIP\", \"Normál\")", "Pontosan úgy működik, mint az Excel `HA` függvénye.")
+                "🐍 Python (Pandas)": ("df[df['osszeg'] > 100000]", "Alany (`df`) + szögletes zárójeles feltétel-maszk."),
+                "🗄️ SQL": ("SELECT * FROM tranzakciok WHERE osszeg > 100000", "Állítmány (`SELECT`) -> Tárgy (`*`) -> Honnan (`FROM`) -> Feltétel (`WHERE`)."),
+                "☕ Java (Stream)": ("tranzakciok.stream().filter(t -> t.getOsszeg() > 100000)", "Alany (`tranzakciok`) -> Állítmány (`.filter`) -> Mellékmondat (`t -> ...`)."),
+                "📊 Power BI (DAX)": ("VIP = CALCULATE(SUM(Tabla[osszeg]), Tabla[osszeg] > 100000)", "Új alany (`VIP =`) -> Állítmány (`CALCULATE`) -> Tárgy & Feltétel.")
             },
-            "kviz": "Hogyan írjuk az `IF / ELSE` logikát egy SQL `SELECT` lekérdezésen belül?",
-            "opciok": ["A) IF ... ENDIF", "B) CASE WHEN ... THEN ... ELSE ... END", "C) SWITCH ... STOP"],
-            "helyes": "B)"
+            "kirako_nyelv": "🗄️ SQL",
+            "kirako_feladat": "Rakd helyes SQL szórendbe a mondatrészeket: *„Válaszd ki az összes oszlopot a tranzakciók táblából, ahol az összeg > 100000!”*",
+            "kirako_elemek": [
+                "SELECT * (Állítmány + Tárgy)",
+                "FROM tranzakciok (Helyhatározó: Honnan?)",
+                "WHERE osszeg > 100000 (Feltételhatározó)"
+            ],
+            "kirako_helyes": [
+                "SELECT * (Állítmány + Tárgy)",
+                "FROM tranzakciok (Helyhatározó: Honnan?)",
+                "WHERE osszeg > 100000 (Feltételhatározó)"
+            ]
         },
-        "8. 🧹 DUPLIKÁCIÓ-IRTÁS (Egyedi értékek kinyerése)": {
-            "sztori": "Szűrd ki a többször szereplő ügyfeleket vagy kategóriákat!",
+        "2. 🧮 ÖSSZESÍTÉS (Mennyi a bevétel kategóriánként?)": {
+            "sztori": "Csoportosítsd az adatokat kategóriánként, és add össze a bevételt!",
             "parancsok": {
-                "🐍 Python (Pandas)": ("df.drop_duplicates(subset=['ugyfel_id'])", "Vagy egyedi értékek listája: `df['kategoria'].unique()`"),
-                "🗄️ SQL": ("SELECT DISTINCT kategoria FROM tranzakciok", "A `DISTINCT` csak az egyedi sorokat hagyja meg."),
-                "☕ Java (Stream)": (".distinct()", "Vagy beteheted az elemeket egy `Set<String>` halmazba."),
-                "📊 Power BI (DAX)": ("DISTINCTCOUNT(Tabla[ugyfel_id])", "Megszámolja, hány különböző ügyfél vásárolt.")
+                "🐍 Python (Pandas)": ("df.groupby('kategoria')['osszeg'].sum()", "Alany (`df`) -> 1. Állítmány (`.groupby`) -> Tárgy (`['osszeg']`) -> 2. Állítmány (`.sum()`)."),
+                "🗄️ SQL": ("SELECT kategoria, SUM(osszeg) FROM t GROUP BY kategoria", "Állítmány (`SELECT`) -> Tárgyak -> Honnan (`FROM`) -> Csoportosítás (`GROUP BY`)."),
+                "☕ Java (Stream)": ("lista.stream().collect(groupingBy(T::getKat))", "Alany (`lista`) -> Állítmány (`.collect`) -> Csoportosító szabály."),
+                "📊 Power BI (DAX)": ("Ossz = SUMMARIZE(Tabla, Tabla[kat], \"Bev\", SUM(Tabla[osszeg]))", "Új alany (`Ossz =`) -> Állítmány (`SUMMARIZE`) -> Tábla és oszlopok.")
             },
-            "kviz": "Melyik parancs szerepel pontosan ugyanazzal a szóval (`distinct`) az SQL-ben és a Java Stream-ben is?",
-            "opciok": ["A) unique", "B) distinct", "C) drop_duplicates"],
-            "helyes": "B)"
+            "kirako_nyelv": "🐍 Python (Pandas)",
+            "kirako_feladat": "Rakd helyes Python szórendbe a mondatrészeket: *„A táblázatot csoportosítsd kategória szerint, majd az összeget add össze!”*",
+            "kirako_elemek": [
+                "df (Alany: a táblázat)",
+                ".groupby('kategoria') (1. Állítmány: csoportosítsd)",
+                "['osszeg'] (Tárgy: melyik oszlopot)",
+                ".sum() (2. Állítmány: add össze)"
+            ],
+            "kirako_helyes": [
+                "df (Alany: a táblázat)",
+                ".groupby('kategoria') (1. Állítmány: csoportosítsd)",
+                "['osszeg'] (Tárgy: melyik oszlopot)",
+                ".sum() (2. Állítmány: add össze)"
+            ]
+        },
+        "3. ➕ ÚJ OSZLOP / SZÁMÍTÁS (Bruttó ár = Nettó * 1.27)": {
+            "sztori": "Számold ki minden sorra az ÁFÁ-s árat egy új oszlopba!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df['brutto'] = df['netto'] * 1.27", "Cél-doboz (`df['brutto']`) = Forrás-alany (`df['netto']`) * Állítmány (`1.27`)."),
+                "🗄️ SQL": ("SELECT netto * 1.27 AS brutto FROM termekek", "Állítmány (`SELECT`) -> Képlet -> Új név (`AS brutto`) -> Honnan (`FROM`)."),
+                "☕ Java (Stream)": ("arak.stream().map(ar -> ar * 1.27)", "Alany (`arak`) -> Állítmány (`.map`) -> Átalakítás (`bemenet -> kimenet`)."),
+                "📊 Power BI (DAX)": ("Brutto = Tabla[netto] * 1.27", "Új alany (`Brutto =`) -> Tábla[Oszlop] * Művelet.")
+            },
+            "kirako_nyelv": "☕ Java (Stream)",
+            "kirako_feladat": "Rakd helyes Java Stream szórendbe a mondatrészeket: *„Az árak listáját tedd futószalagra, és minden árat szorozz meg 1.27-tel!”*",
+            "kirako_elemek": [
+                "arak (Alany: a lista)",
+                ".stream() (1. Állítmány: tedd futószalagra)",
+                ".map(ar -> ar * 1.27) (2. Állítmány + Átalakítás)"
+            ],
+            "kirako_helyes": [
+                "arak (Alany: a lista)",
+                ".stream() (1. Állítmány: tedd futószalagra)",
+                ".map(ar -> ar * 1.27) (2. Állítmány + Átalakítás)"
+            ]
+        },
+        # --- 7. FÜL (2/2 rész: 4-5. küldetés + Kirakó felület) ---
+        "4. 🔗 ÖSSZEKAPCSOLÁS (Tranzakció + Ügyfél neve)": {
+            "sztori": "A tranzakciók táblában csak az `ugyfel_id` van meg. Hozd át mellé az ügyfél nevét!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("pd.merge(tranz, ugyfel, on='ugyfel_id', how='left')", "Alany (`pd`) -> Állítmány (`.merge`) -> Tárgyak (`tranz, ugyfel`) -> Hogyan (`on=..., how=...`)."),
+                "🗄️ SQL": ("SELECT * FROM tranz t LEFT JOIN ugyfel u ON t.ugyfel_id = u.id", "Állítmány (`SELECT`) -> Fő tábla (`FROM`) -> Kapcsolás (`LEFT JOIN`) -> Kapocs (`ON`)."),
+                "☕ Java": ("tranzakcio.getUgyfel().getNev()", "Alany (`tranzakcio`) -> 1. Lépés (`.getUgyfel()`) -> 2. Lépés (`.getNev()`)."),
+                "📊 Power BI (DAX)": ("UgyfelNev = RELATED(Ugyfel[nev])", "Új alany (`UgyfelNev =`) -> Állítmány (`RELATED`) -> Tábla[Oszlop].")
+            },
+            "kirako_nyelv": "📊 Power BI (DAX)",
+            "kirako_feladat": "Rakd helyes DAX szórendbe a mondatrészeket: *„Az új oszlop neve legyen UgyfelNev, ami áthozza az Ügyfél táblából a nevet!”*",
+            "kirako_elemek": [
+                "UgyfelNev = (Új definiált alany)",
+                "RELATED( (Állítmány: nyúlj át a szomszéd táblába)",
+                "Ugyfel[nev]) (Tárgy: Tábla[Oszlop])"
+            ],
+            "kirako_helyes": [
+                "UgyfelNev = (Új definiált alany)",
+                "RELATED( (Állítmány: nyúlj át a szomszéd táblába)",
+                "Ugyfel[nev]) (Tárgy: Tábla[Oszlop])"
+            ]
+        },
+        "5. 🏆 RENDEZÉS & TOP LISTA (Ki a Top 3 vásárló?)": {
+            "sztori": "Rendezd csökkenő sorrendbe a költéseket, és csak az első 3-at mutasd!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df.sort_values('osszeg', ascending=False).head(3)", "Alany (`df`) -> 1. Állítmány (`.sort_values`) -> 2. Állítmány (`.head(3)`)."),
+                "🗄️ SQL": ("SELECT * FROM t ORDER BY osszeg DESC LIMIT 3", "Állítmány (`SELECT`) -> Honnan (`FROM`) -> Rendezés (`ORDER BY ... DESC`) -> Korlát (`LIMIT 3`)."),
+                "☕ Java (Stream)": ("lista.stream().sorted().limit(3)", "Alany (`lista`) -> Futószalag -> Rendezés (`.sorted`) -> Vágás (`.limit(3)`)."),
+                "📊 Power BI (DAX)": ("Top3 = TOPN(3, Tabla, Tabla[osszeg], DESC)", "Új alany (`Top3 =`) -> Állítmány (`TOPN`) -> Hányat, Honnan, Mi szerint, Irány.")
+            },
+            "kirako_nyelv": "🗄️ SQL",
+            "kirako_feladat": "Rakd helyes SQL szórendbe a mondatrészeket: *„Válaszd ki a tételeket a táblából, rendezd összeg szerint csökkenőbe, és csak 3-at mutass!”*",
+            "kirako_elemek": [
+                "SELECT * FROM tranzakciok (Állítmány + Tárgy + Honnan)",
+                "ORDER BY osszeg DESC (Rendezési határozó)",
+                "LIMIT 3 (Mennyiségi korlát)"
+            ],
+            "kirako_helyes": [
+                "SELECT * FROM tranzakciok (Állítmány + Tárgy + Honnan)",
+                "ORDER BY osszeg DESC (Rendezési határozó)",
+                "LIMIT 3 (Mennyiségi korlát)"
+            ]
         }
     }
 
-    mission = st.selectbox("🎯 Válassz műveletet (A programozás 90%-a ebből áll):", list(TOP_90_COMMANDS.keys()))
+    mission = st.selectbox("🎯 Válassz műveletet (Küldetés):", list(TOP_90_COMMANDS.keys()), key="t7_mission")
     data = TOP_90_COMMANDS[mission]
 
     st.info(f"📖 **Üzleti helyzet:** {data['sztori']}")
 
-    # 2x2-es kártyarács a 4 szoftver párhuzamos összehasonlításához
     r1_c1, r1_c2 = st.columns(2)
     r2_c1, r2_c2 = st.columns(2)
     cards = [r1_c1, r1_c2, r2_c1, r2_c2]
@@ -449,17 +549,37 @@ with tab7:
             st.subheader(tech_name)
             lang_code = "python" if "Python" in tech_name else ("sql" if "SQL" in tech_name else ("java" if "Java" in tech_name else "dax"))
             st.code(cmd, language=lang_code)
-            st.caption(f"💡 {desc}")
+            st.caption(f"🧩 **Nyelvtan:** {desc}")
 
     st.divider()
-    st.subheader("⚡ Gyors-teszt (+25 XP)")
-    st.write(f"**{data['kviz']}**")
-    q_ans = st.radio("Válaszd ki a helyes parancsot:", data["opciok"], key=f"top90_q_{mission}")
 
-    if st.button("🚀 Válasz ellenőrzése", key=f"top90_btn_{mission}"):
-        if q_ans.startswith(data["helyes"]):
-            st.success("🎯 **Telitalálat! (+25 XP)** Ez a parancs már a kisujjadban van!")
-            add_xp(25)
+    # === MONDATELEMZŐ KÓD-KIRAKÓ MINIJÁTÉK ===
+    st.subheader(f"🧩 Mondatelemző Kód-Kirakó ({data['kirako_nyelv']}) — +35 XP")
+    st.write(data["kirako_feladat"])
+
+    shuffled_options = list(reversed(data["kirako_elemek"]))
+
+    user_order = st.multiselect(
+        "Kattints rájuk a helyes mondattani sorrendben (1. Alany/Állítmány -> ... -> Vége):",
+        options=shuffled_options,
+        key=f"kirako_{mission}"
+    )
+
+    if user_order:
+        assembled = " ".join([item.split(" (")[0] for item in user_order])
+        st.caption("👀 **Így áll össze a kódod eddig:**")
+        st.code(
+            assembled,
+            language="sql" if "SQL" in data["kirako_nyelv"] else ("python" if "Python" in data["kirako_nyelv"] else ("java" if "Java" in data["kirako_nyelv"] else "dax"))
+        )
+
+    if st.button("✅ Mondatszerkezet ellenőrzése", key=f"kirako_btn_{mission}"):
+        if user_order == data["kirako_helyes"]:
+            st.balloons()
+            st.success("🏆 **Tökéletes mondatszerkezet! (+35 XP)** Pontosan így épül fel a kód ebben a nyelvben!")
+            add_xp(35)
+        elif len(user_order) < len(data["kirako_helyes"]):
+            st.warning("⚠️ Még nem választottad ki az összes mondatrészt!")
         else:
-            st.error("❌ Nézd meg újra a fenti 4 kártyát, ott van a megoldás!")
+            st.error("❌ A sorrend még nem stimmel! Nézd meg a fenti Nyelvtani Röntgen táblázatot, melyik mondatrész jön előbb.")
 
