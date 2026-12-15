@@ -879,7 +879,6 @@ with tab10:
 
     sb_choice = st.selectbox("🎯 Válassz kódépítő kihívást:", list(SANDBOX_CHALLENGES.keys()), key="sb_select")
     sb = SANDBOX_CHALLENGES[sb_choice]
-
     st.info(f"📋 **Küldetés:** {sb['feladat']}")
 
     editor_key = f"editor_{sb_choice}"
@@ -898,8 +897,8 @@ with tab10:
         with cols[i % 5]:
             if st.button(f"`{token}`", key=f"tok_{sb_choice}_{i}", use_container_width=True):
                 current_val = st.session_state[editor_key]
-                separator = " " if current_val and not current_val.endswith("\n") else ""
-                st.session_state[editor_key] = current_val + separator + token
+                sep = " " if current_val and not current_val.endswith("\n") else ""
+                st.session_state[editor_key] = current_val + sep + token
                 st.rerun()
 
     user_built_code = st.text_area(
@@ -951,3 +950,4 @@ with tab10:
                 st.balloons()
                 st.success("🏆 **TÖKÉLETES KÓD! (+50 XP)** Kiszűrted az összes csali-szót, és hibátlan szintaxist építettél!")
                 add_xp(50, f"sandbox_{sb_choice}")
+
