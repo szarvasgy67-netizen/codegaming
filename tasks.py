@@ -1,41 +1,159 @@
-# tasks.py - A Fintech & Webshop Masterclass Adatbankja (1/2 rész)
+# tasks.py - A Fintech & Webshop Masterclass Teljes Adatbankja (1/3 rész)
 
 ARCHITECTURE_GUIDE = {
-    "🐍 Streamlit / Python kód átlátása (30 mp)": {
-        "lepesek": [
-            "1. Keresd a `st.session_state` sorokat: Ez az app 'memóriája', itt tárolja a pontokat és állapotokat.",
-            "2. Keresd a `def ...():` blokkokat: Ezek a háttérben dolgozó 'gépezetek' (adatbetöltés, számítások).",
-            "3. Keresd a `st.tabs` és `st.columns` sorokat: Ez a 'kirakat' (elrendezés), itt dől el, mit lát a felhasználó."
+    "🐍 Komplex Streamlit App (Állapot + Cache + UI)": {
+        "leiras": "Egy éles Streamlit appban a kód fentről lefelé fut minden kattintáskor. A trükk: szétválasztani a memóriát, a nehéz számításokat és a kirakatot.",
+        "pelda": """import streamlit as st
+import pandas as pd
+
+# 1. MEMÓRIA (Session State) - Ezt nem törli a kattintás
+if "kosar" not in st.session_state:
+    st.session_state.kosar = []
+
+# 2. GÉPEZET (Cache) - Csak egyszer fut le, nem lassítja az appot
+@st.cache_data(ttl=3600)
+def adatok_betoltese(fajl):
+    df = pd.read_csv(fajl)
+    return df[df["statusz"] == "Aktiv"]
+
+# 3. ESEMÉNYKEZELŐ (Callback) - Gombnyomásra lefutó logika
+def hozzaad(termek):
+    st.session_state.kosar.append(termek)
+
+# 4. KIRAKAT (Layout & Widgetek) - Amit a felhasználó lát
+df = adatok_betoltese("termekek.csv")
+col1, col2 = st.columns([2, 1])
+with col1:
+    valasztott = st.selectbox("Termék:", df["nev"])
+    st.button("Kosárba", on_click=hozzaad, args=(valasztott,))
+with col2:
+    st.metric("Kosár tartalma", f"{len(st.session_state.kosar)} db")""",
+        "terkep": {
+            "🧠 1. Memória (`st.session_state`)": "Sorok: 5-6. Mivel a Streamlit minden kattintáskor újrafuttatja az egész fájlt, csak az marad meg, amit ide mentesz.",
+            "⚙️ 2. Gyorsítótár (`@st.cache_data`)": "Sorok: 9-12. Megakadályozza, hogy minden gombnyomásnál újra beolvassa a CSV-t vagy az adatbázist.",
+            "⚡ 3. Esemény (`on_click` callback)": "Sorok: 15-16 és 22. A gombnyomás pillanatában lefutó függvény, még mielőtt az oldal újrarajzolódna.",
+            "🖼️ 4. Kirakat (`st.columns`, `metric`)": "Sorok: 19-24. A vizuális elrendezés. Mindig a fájl alján van, miután az adatok már elkészültek."
+        },
+        "kviz_kerdes": "Mi történne, ha kivennénk a `@st.cache_data` dekorátort a 9. sorból?",
+        "kviz_opciok": [
+            "A) Minden egyes gombnyomáskor újra beolvasná a teljes CSV fájlt, és belassulna az app.",
+            "B) Nem jelenne meg a `st.selectbox` a képernyőn.",
+            "C) Kiürülne a `st.session_state.kosar` lista."
         ],
-        "pelda": """# Mindig ezt a 3 blokkot keresd egy idegen app.py-ban:
-if 'pontszam' not in st.session_state: st.session_state.pontszam = 0  # 1. Memória
-def szamolas(x): return x * 1.27                                      # 2. Gépezet
-st.metric("Eredmény", szamolas(1000))                                 # 3. Kirakat"""
+        "kviz_helyes": "A)",
+        "kviz_magyarazat": "Cache nélkül a Streamlit minden interakciónál újra lefuttatja a fájl olvasását."
     },
-    "🗄️ Óriási SQL lekérdezés visszafejtése": {
-        "lepesek": [
-            "1. NE felülről olvasd! Ugorj a `FROM` és `JOIN` sorokra: Melyik táblákból jön az adat?",
-            "2. Nézd meg a `WHERE` feltételt: Milyen sorokat dobtunk ki rögtön az elején?",
-            "3. Keresd a `GROUP BY`-t: Mi alapján raktuk kupacokba az adatokat?",
-            "4. Legvégül nézd a `SELECT` sort: Mit írunk ki a képernyőre?"
+
+    "☕ Komplex Java Backend (Spring Boot Rétegek)": {
+        "leiras": "A vállalati Java kódokban (pl. Spring Boot) sosem ömlesztjük egy helyre a kódot. Három fő réteget keress: Controller (kapu), Service (agy), Repository (adatbázis).",
+        "pelda": """@RestController
+@RequestMapping("/api/utalas")
+public class UtalasController {
+
+    private final UtalasService service; // Függőség befecskendezése
+
+    public UtalasController(UtalasService service) {
+        this.service = service;
+    }
+
+    // 1. BELÉPÉSI PONT (API Végpont)
+    @PostMapping("/inditas")
+    public ResponseEntity<String> utalasInditas(@RequestBody UtalasKeres keres) {
+        // 2. VALIDÁCIÓ (Első védelmi vonal)
+        if (keres.getOsszeg() <= 0) {
+            return ResponseEntity.badRequest().body("Hibás összeg!");
+        }
+        // 3. ÜZLETI LOGIKA HÍVÁSA (A tényleges munka átadása)
+        boolean siker = service.tranzakcioVegrehajtas(keres);
+        return siker ? ResponseEntity.ok("Sikeres") : ResponseEntity.status(500).build();
+    }
+}""",
+        "terkep": {
+            "🚪 1. API Kapu (`@RestController`, `@PostMapping`)": "Sorok: 1-2 és 12-13. Ez köti össze a külvilágot (webshop/mobilapp) a Java szerverrel a `/api/utalas/inditas` címen.",
+            "📦 2. Bejövő adat (`@RequestBody`)": "Sor: 13. A webshop által küldött JSON csomagot automatikusan Java objektummá (`UtalasKeres`) alakítja.",
+            "🛡️ 3. Validáció (`if (osszeg <= 0)`)": "Sorok: 15-17. Azonnal visszadobja a hibás kérést (`400 Bad Request`), mielőtt még terhelné az adatbázist.",
+            "🧠 4. Üzleti logika (`service.tranzakcio...`)": "Sor: 19. A Controller csak forgalomirányító; a valódi banki szabályokat a `Service` osztály végzi el."
+        },
+        "kviz_kerdes": "Hol történik a tényleges banki egyenleg-ellenőrzés és levonás ebben a kódban?",
+        "kviz_opciok": [
+            "A) A `@PostMapping` annotációban.",
+            "B) Az `UtalasService` osztály `tranzakcioVegrehajtas` metódusában (19. sor).",
+            "C) A `ResponseEntity.badRequest()` hívásban."
         ],
-        "pelda": """-- Olvasási sorrend: (2) FROM/JOIN -> (3) WHERE -> (4) GROUP BY -> (1) SELECT
-SELECT u.nev, SUM(t.osszeg_huf)       -- 4. Mit mutatunk?
-FROM tranzakciok t                    -- 1. Honnan?
-JOIN ugyfelek u ON t.ugyfel_id = u.id -- 1. Mivel kötve?
-WHERE t.statusz = 'Sikeres'           -- 2. Mit tartunk meg?
-GROUP BY u.nev;                       -- 3. Mi szerint összesítünk?"""
+        "kviz_helyes": "B)",
+        "kviz_magyarazat": "A Controller csak fogadja és ellenőrzi a kérést, a valódi üzleti folyamatot mindig a Service réteg végzi."
     },
-    "📊 Power BI riport átlátása": {
-        "lepesek": [
-            "1. Nyisd meg a Model nézetet (bal oldali 3. ikon): Nézd meg a nyilakat (1 -> *) a táblák között!",
-            "2. Keresd a számológép ikonnal jelölt Measure-öket: Ezek a DAX képletek (az üzleti logika).",
-            "3. Nézd meg a Slicereket (szűrőket) a riporton: Ezek határozzák meg a Filter Context-et."
+
+    "🗄️ Komplex SQL (CTE + JOIN + Ablakfüggvény)": {
+        "leiras": "Egy 20 soros SQL-t sosem felülről olvasunk! Keresd a `WITH` blokkokat (ideiglenes táblák), a `FROM/JOIN` kapcsolatokat és az `OVER(...)` ablakfüggvényeket.",
+        "pelda": """-- 1. LÉPÉS: Ideiglenes tábla (CTE) a tiszta adatoknak
+WITH AktivUgyfelek AS (
+    SELECT ugyfel_id, nev, szint
+    FROM ugyfelek
+    WHERE statusz = 'Aktiv'
+)
+-- 2. LÉPÉS: Fő lekérdezés és rangsorolás
+SELECT 
+    u.nev,
+    t.kategoria,
+    t.osszeg_huf,
+    -- Ablakfüggvény: Ügyfelenkénti összköltés sorok összevonása nélkül!
+    SUM(t.osszeg_huf) OVER(PARTITION BY u.ugyfel_id) AS ugyfel_osszkoltes
+FROM tranzakciok t
+INNER JOIN AktivUgyfelek u ON t.ugyfel_id = u.ugyfel_id
+WHERE t.datum >= '2026-01-01'
+ORDER BY ugyfel_osszkoltes DESC;""",
+        "terkep": {
+            "📦 1. Ideiglenes tábla (`WITH AktivUgyfelek AS`)": "Sorok: 2-6. Előszűri az ügyfeleket, hogy a fő lekérdezés már csak az aktívakkal dolgozzon (olvashatóbb, mint az al-lekérdezés).",
+            "🔗 2. Táblakapcsolat (`FROM` + `INNER JOIN`)": "Sorok: 14-15. Összeköti a tranzakciókat az előszűrt aktív ügyfelekkel az `ugyfel_id` mentén.",
+            "🪟 3. Ablakfüggvény (`SUM(...) OVER(PARTITION BY...)`)": "Sor: 13. Kiszámolja az ügyfél összes költését úgy, hogy közben megtartja az egyes tranzakciók részletes sorait (`GROUP BY` nélkül!).",
+            "🎯 4. Időszaki szűrés és rendezés (`WHERE`, `ORDER BY`)": "Sorok: 16-17. Csak a 2026-os tételeket hagyja meg, és a legnagyobb költőket teszi előre."
+        },
+        "kviz_kerdes": "Miért nincs `GROUP BY` ebben a lekérdezésben, pedig használunk `SUM()` függvényt?",
+        "kviz_opciok": [
+            "A) Mert a `WITH` blokk helyettesíti a csoportosítást.",
+            "B) Mert az `OVER(PARTITION BY ...)` ablakfüggvény soronként számol összesítést, nem vonja össze a sorokat.",
+            "C) Mert az SQLite nem támogatja a `GROUP BY`-t."
         ],
-        "pelda": """-- Ha ezt látod egy Power BI fájlban, már érted a lényegét:
-VIP Bevetel = CALCULATE(SUM(Tranzakciok[osszeg_huf]), Ugyfelek[szint] = "VIP")"""
+        "kviz_helyes": "B)",
+        "kviz_magyarazat": "Az `OVER(PARTITION BY ...)` a modern SQL egyik legerősebb eszköze: megmaradnak az egyedi tranzakciók, mégis látod mellettük az ügyfél teljes összegét."
+    },
+
+    "📊 Komplex Power BI DAX (CALCULATE + Szűrőmódosítás)": {
+        "leiras": "A DAX képletek lelke a Filter Context (szűrőkörnyezet). Ha bonyolult DAX-ot látsz, mindig belülről kifelé olvasd, és keresd a `CALCULATE` függvényt!",
+        "pelda": """VIP Reszesedes % = 
+-- 1. VÁLTOZÓK (VAR): Részeredmények tárolása a gyorsaságért
+VAR VipBevetel = 
+    CALCULATE(
+        SUM(Tranzakciok[osszeg_huf]),
+        Ugyfelek[szint] = "VIP",          -- Szűrő hozzáadása
+        ALL(Tranzakciok[kategoria])        -- Kategória szűrő törlése!
+    )
+VAR TeljesBevetel = 
+    CALCULATE(
+        SUM(Tranzakciok[osszeg_huf]),
+        REMOVEFILTERS(Ugyfelek)            -- Minden ügyfélszűrő törlése
+    )
+-- 2. VÉGEREDMÉNY (RETURN): Biztonságos osztás
+RETURN
+    DIVIDE(VipBevetel, TeljesBevetel, 0)""",
+        "terkep": {
+            "📌 1. Változók (`VAR` és `RETURN`)": "Sorok: 3, 9, 15. Szétdarabolja a bonyolult képletet olvasható részekre, és gyorsítja a számítást.",
+            "🎛️ 2. Kontextus-módosító (`CALCULATE`)": "Sorok: 4 és 10. A DAX legfontosabb függvénye: felülírja a riporton beállított szűrőket a számítás erejéig.",
+            "🧹 3. Szűrőtörlés (`ALL` / `REMOVEFILTERS`)": "Sorok: 7 és 12. Figyelmen kívül hagyja a felhasználó által kiválasztott kategóriát, hogy megkapjuk a teljes tortát a nevezőhöz.",
+            "🛡️ 4. Biztonságos osztás (`DIVIDE(..., 0)`)": "Sor: 16. Ha a teljes bevétel 0 lenne, nem dob `Infinity` hibát, hanem szépen 0-t ad vissza."
+        },
+        "kviz_kerdes": "Miért van szükség a `REMOVEFILTERS(Ugyfelek)` sorra a `TeljesBevetel` változóban?",
+        "kviz_opciok": [
+            "A) Különben a nevező is csak a VIP ügyfelekre szűrne, így az arány mindig 100% lenne.",
+            "B) Mert a `DIVIDE` függvény csak így fogadja el a változót.",
+            "C) Törli a hibás sorokat az adatmodellből."
+        ],
+        "kviz_helyes": "A)",
+        "kviz_magyarazat": "Ahhoz, hogy a VIP bevételt a teljes cég bevételéhez viszonyítsuk, a nevezőből ki kell kapcsolni az ügyfélszint szerinti szűrést."
     }
 }
+# tasks.py - 2/3 rész (LEGO_PILLARS)
 
 LEGO_PILLARS = {
     "1. Változók és Típusok (Adattárolás)": {
@@ -81,7 +199,7 @@ LEGO_PILLARS = {
         "xray": "A hibakezelés megakadályozza, hogy egy váratlan adat (pl. nulla vagy üres mező) miatt összeomoljon az egész rendszer."
     }
 }
-# tasks.py - A Fintech & Webshop Masterclass Adatbankja (2/2 rész)
+# tasks.py - 3/3 rész (MYSTERY_CASES, SABOTAGE_SCENARIOS, CEO_CRISES)
 
 MYSTERY_CASES = [
     {
@@ -171,7 +289,7 @@ SABOTAGE_SCENARIOS = [
         "szint": "warning",
         "hiba": "Torzult riport: a szűrők (Slicers) nem hatnak a mutatóra.",
         "leiras": "Az `ALL` felülírta a felhasználói szűrést; korlátozott szűréssel javítható.",
-        "kod": "VIP Bevetel = CALCULATE(\n    SUM(Tranzakciok[osszeg_huf]),\n    Tranzakciok[statusz] = \"Sikeres\"\n)",
+        "kod": 'VIP Bevetel = CALCULATE(\n    SUM(Tranzakciok[osszeg_huf]),\n    Tranzakciok[statusz] = "Sikeres"\n)',
         "nyelv": "dax"
     },
     {
@@ -179,7 +297,7 @@ SABOTAGE_SCENARIOS = [
         "szint": "error",
         "hiba": "CPU 100% / Timeout: a ciklus sosem ér véget.",
         "leiras": "A kilépési feltétel vagy a számláló növelése hiányzott a ciklusból.",
-        "kod": "for (int i = 0; i < 5; i++) {\n    System.out.println(\"Futás: \" + i);\n}",
+        "kod": 'for (int i = 0; i < 5; i++) {\n    System.out.println("Futás: " + i);\n}',
         "nyelv": "java"
     }
 ]
