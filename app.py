@@ -700,69 +700,87 @@ utalas_graf = {
                 add_xp(35, "algo_graph")
             else:
                 st.error("❌ Ha nem jegyzi fel, hol járt már, a `C -> A` utalásnál visszaugrik az elejére és sosem áll meg!")
-# --- 9. FÜL: MESTERVIZSGA ARÉNA (3 ÉLETTEL + OKLEVÉL) ---
+# --- 9. FÜL: DINAMIKUS MESTERVIZSGA ARÉNA (3 ÉLETTEL + GENERÁLT KÉRDÉSEK) ---
 with tab9:
-    st.header("🎓 Mestervizsga Aréna: Puska nélkül, 3 élettel!")
-    st.write("Itt minden keveredik: **Python, SQL, Java, Power BI és Algoritmusok**. Válaszolj helyesen **5 egymást követő kérdésre**, és szerezd meg a Fintech CTO oklevelet!")
+    st.header("🎓 Dinamikus Mestervizsga Aréna: Mindig új kérdéssor!")
+    st.write("A rendszer az összes modulból és egy dinamikus feladatgenerátorból állít össze neked egyedi vizsgát **3 élettel**. Szerezz **5 helyes választ** az oklevélért!")
 
-    EXAM_QUESTIONS = [
-        {
-            "kategoria": "🗄️ SQL",
-            "kerdes": "Melyik záradékkal szűrünk az összesített értékekre (`SUM`, `COUNT`) a `GROUP BY` után?",
-            "opciok": ["A) WHERE", "B) HAVING", "C) DISTINCT"],
-            "helyes": "B)",
-            "magyarazat": "A `WHERE` a sorokat szűri csoportosítás előtt, a `HAVING` a kész csoportokat szűri utána."
-        },
-        {
-            "kategoria": "🐍 Python (Pandas)",
-            "kerdes": "Hogyan pótolod a hiányzó (`NaN` / `None`) értékeket `0`-val a `df['osszeg']` oszlopban?",
-            "opciok": ["A) df['osszeg'].fillna(0)", "B) df['osszeg'].dropna()", "C) df['osszeg'].unique()"],
-            "helyes": "A)",
-            "magyarazat": "A `.fillna(0)` kitölti az üres mezőket, míg a `.dropna()` törölné az egész sort."
-        },
-        {
-            "kategoria": "☕ Java",
-            "kerdes": "Mennyi lesz a `double x = 5 / 2;` kifejezés értéke Java-ban?",
-            "opciok": ["A) 2.5", "B) 2.0 (egész számú osztás miatt elvész a tizedes)", "C) Fordítási hiba"],
-            "helyes": "B)",
-            "magyarazat": "Két `int` osztása mindig egész számot (`2`) ad, csak utána alakul `2.0`-vá."
-        },
-        {
-            "kategoria": "📊 Power BI (DAX)",
-            "kerdes": "Melyik DAX függvény képes felülírni vagy törölni a riporton beállított szűrőket a számítás erejéig?",
-            "opciok": ["A) RELATED()", "B) CALCULATE()", "C) SUMX()"],
-            "helyes": "B)",
-            "magyarazat": "A `CALCULATE()` módosítja a szűrőkörnyezetet (Filter Context)."
-        },
-        {
-            "kategoria": "⚡ Hash Map / Big-O",
-            "kerdes": "Miért talál meg egy `set` vagy `dict` (`HashMap`) 10 millió elem közül is 1 lépésből (`O(1)`) egy kártyaszámot?",
-            "opciok": ["A) Mert abc-sorrendbe rendezi őket.", "B) Mert egy Hash-függvény kiszámolja a pontos memória-fiók címét, és rögtön odaugrik.", "C) Mert 10 processzormagot használ."],
-            "helyes": "B)",
-            "magyarazat": "A Hash-függvény közvetlen memória-indexet számol a kulcsból."
-        },
-        {
-            "kategoria": "🔍 Bináris keresés",
-            "kerdes": "Legfeljebb hány lépésből talál meg a bináris (felező) keresés egy elemet 1.000.000 rendezett adat közül?",
-            "opciok": ["A) Kb. 20 lépésből (O(log n))", "B) 500.000 lépésből", "C) 1.000.000 lépésből"],
-            "helyes": "A)",
-            "magyarazat": "Minden lépésben megfelezzük a keresési tartományt ($2^{20} \\approx 1.048.576$)."
-        },
-        {
-            "kategoria": "🗄️ SQL & DAX",
-            "kerdes": "Melyik függvény ad vissza tartalékértéket `NULL` (üres) esetén mind SQL-ben, mind DAX-ban?",
-            "opciok": ["A) COALESCE()", "B) OPTIONAL()", "C) IFNULL()"],
-            "helyes": "A)",
-            "magyarazat": "A `COALESCE(ertek, 0)` szabványos mindkét nyelvben."
-        },
-        {
-            "kategoria": "🕸️ Gráf-algoritmusok",
-            "kerdes": "Mi akadályozza meg a gráfbejáró algoritmust abban, hogy végtelen ciklusba kerüljön egy körbeutalásnál (`A -> B -> A`)?",
-            "opciok": ["A) A `visited` (meglátogatott) csúcsokat tároló Hash Set.", "B) A `LIMIT 10` parancs.", "C) A `ORDER BY` rendezés."],
-            "helyes": "A)",
-            "magyarazat": "A `visited` halmazban ellenőrizzük, jártunk-e már az adott számlán."
-        }
-    ]
+    def generate_dynamic_exam_pool():
+        pool = []
+
+        # 1. Kérdések átemelése a Nyomozás (MYSTERY_CASES) modulból
+        for c in MYSTERY_CASES:
+            helyes_szoveg = next(opt[3:] for opt in c["opciok"] if opt.startswith(c["helyes"]))
+            rosszak = [opt[3:] for opt in c["opciok"] if not opt.startswith(c["helyes"])]
+            pool.append({
+                "kategoria": "🔍 Nyomozás",
+                "kerdes": f"{c['leiras']} Melyik kód/állítás okozza vagy oldja meg?",
+                "helyes_valasz": helyes_szoveg,
+                "rossz_valaszok": rosszak,
+                "magyarazat": c["magyarazat"]
+            })
+
+        # 2. Kérdések átemelése a Kód-Röntgen (ARCHITECTURE_GUIDE) modulból
+        for tech, g in ARCHITECTURE_GUIDE.items():
+            helyes_szoveg = next(opt[3:] for opt in g["kviz_opciok"] if opt.startswith(g["kviz_helyes"]))
+            rosszak = [opt[3:] for opt in g["kviz_opciok"] if not opt.startswith(g["kviz_helyes"])]
+            pool.append({
+                "kategoria": f"🏗️ Kód-Röntgen ({tech.split()[1]})",
+                "kerdes": g["kviz_kerdes"],
+                "helyes_valasz": helyes_szoveg,
+                "rossz_valaszok": rosszak,
+                "magyarazat": g["kviz_magyarazat"]
+            })
+
+        # 3. Kérdések átemelése a Top 90% Rosetta (ROSETTA_MISSIONS) modulból (48 variáció!)
+        for m_name, m_data in ROSETTA_MISSIONS.items():
+            # Véletlenszerűen kiválaszt egy nyelvet, és rákérdez a szintaxisára
+            techs = list(m_data["parancsok"].keys())
+            chosen_tech = random.choice(techs)
+            other_techs = [t for t in techs if t != chosen_tech]
+            helyes_cmd = m_data["parancsok"][chosen_tech][0]
+            rossz_cmds = [m_data["parancsok"][t][0] for t in random.sample(other_techs, 2)]
+
+            pool.append({
+                "kategoria": f"⚡ Top 90% ({chosen_tech})",
+                "kerdes": f"Feladat: {m_data['sztori']} Melyik a helyes **{chosen_tech}** parancs?",
+                "helyes_valasz": helyes_cmd,
+                "rossz_valaszok": rossz_cmds,
+                "magyarazat": m_data["parancsok"][chosen_tech][1]
+            })
+
+        # 4. Dinamikusan generált matek / algoritmus kérdések (minden indításkor más számokkal!)
+        n_val = random.choice([100, 500, 2000, 5000])
+        pool.append({
+            "kategoria": "🐢 Big-O Sebesség",
+            "kerdes": f"Hány műveletet végez egy `O(n²)` dupla ciklus, ha az adatsor mérete N = {n_val:,}?",
+            "helyes_valasz": f"{n_val**2:,} műveletet",
+            "rossz_valaszok": [f"{n_val:,} műveletet", f"{n_val * 2:,} műveletet"],
+            "magyarazat": f"Négyzetes komplexitásnál N × N = {n_val:,} × {n_val:,} = {n_val**2:,} lépés történik."
+        })
+
+        a_int, b_int = random.choice([(7, 2), (9, 2), (5, 2), (11, 4)])
+        pool.append({
+            "kategoria": "☕ Java Típusok",
+            "kerdes": f"Mennyi lesz a `double eredmeny = {a_int} / {b_int};` kifejezés értéke Java-ban?",
+            "helyes_valasz": f"{float(a_int // b_int)} (mert két int osztása egész számot ad)",
+            "rossz_valaszok": [f"{a_int / b_int}", "Fordítási hibát dob"],
+            "magyarazat": f"Mivel mindkét szám `int`, a Java levágja a tizedesrészt ({a_int // b_int}), és csak utána teszi `double`-be."
+        })
+
+        # Válaszok összekeverése minden kérdésnél
+        final_questions = []
+        for item in random.sample(pool, min(10, len(pool))):
+            options = [item["helyes_valasz"]] + item["rossz_valaszok"]
+            random.shuffle(options)
+            final_questions.append({
+                "kategoria": item["kategoria"],
+                "kerdes": item["kerdes"],
+                "opciok": options,
+                "helyes_valasz": item["helyes_valasz"],
+                "magyarazat": item["magyarazat"]
+            })
+        return final_questions
 
     # Vizsga állapot inicializálása
     if "exam_lives" not in st.session_state:
@@ -771,31 +789,31 @@ with tab9:
         st.session_state.exam_score = 0
     if "exam_q_idx" not in st.session_state:
         st.session_state.exam_q_idx = 0
-    if "exam_order" not in st.session_state:
-        st.session_state.exam_order = random.sample(range(len(EXAM_QUESTIONS)), len(EXAM_QUESTIONS))
+    if "dynamic_exam_pool" not in st.session_state:
+        st.session_state.dynamic_exam_pool = generate_dynamic_exam_pool()
 
-    # Állapotsor (Életek és Haladás)
+    # Állapotsor
     e1, e2, e3 = st.columns([1, 1, 1])
     hearts = "❤️" * st.session_state.exam_lives + "🖤" * (3 - st.session_state.exam_lives)
     e1.metric("Életek", hearts)
     e2.metric("Helyes válaszok", f"{st.session_state.exam_score} / 5")
     with e3:
-        if st.button("🔄 Új vizsga indítása"):
+        if st.button("🎲 Új, véletlenszerű vizsgasor"):
             st.session_state.exam_lives = 3
             st.session_state.exam_score = 0
             st.session_state.exam_q_idx = 0
-            st.session_state.exam_order = random.sample(range(len(EXAM_QUESTIONS)), len(EXAM_QUESTIONS))
+            st.session_state.dynamic_exam_pool = generate_dynamic_exam_pool()
             st.rerun()
 
     st.divider()
 
     # Vizsga állapotok kezelése
     if st.session_state.exam_lives <= 0:
-        st.error("💀 **Elfogyott mind a 3 életed!** Kattints az **Új vizsga indítása** gombra, és próbáld újra!")
+        st.error("💀 **Elfogyott mind a 3 életed!** Kattints az **Új, véletlenszerű vizsgasor** gombra egy friss feladatsorhoz!")
     elif st.session_state.exam_score >= 5:
         st.balloons()
-        st.success("🏆 **GRATULÁLOK! SIKERES MESTERVIZSGA (+100 XP)!** Teljesítetted mind az 5 kihívást!")
-        add_xp(100, "master_exam_passed")
+        st.success("🏆 **GRATULÁLOK! SIKERES MESTERVIZSGA (+100 XP)!** Teljesítetted mind az 5 dinamikus kihívást!")
+        add_xp(100, f"master_exam_{st.session_state.xp}")
         st.markdown(f"""
         ### 📜 Hivatalos Fintech & Webshop Masterclass Oklevél
         * **Minősítés:** Junior / Medior Full-Stack & Data Architekt
@@ -804,16 +822,16 @@ with tab9:
         * **Elsajátított területek:** Python (Pandas), SQL, Java (Spring/Stream), Power BI (DAX), Algoritmusok & Big-O
         """)
     else:
-        q_real_idx = st.session_state.exam_order[st.session_state.exam_q_idx % len(EXAM_QUESTIONS)]
-        q_item = EXAM_QUESTIONS[q_real_idx]
+        pool = st.session_state.dynamic_exam_pool
+        q_item = pool[st.session_state.exam_q_idx % len(pool)]
 
         st.subheader(f"{st.session_state.exam_score + 1}. kérdés • Témakör: {q_item['kategoria']}")
         st.write(f"**{q_item['kerdes']}**")
 
-        exam_ans = st.radio("Válaszod:", q_item["opciok"], key=f"exam_radio_{st.session_state.exam_q_idx}")
+        exam_ans = st.radio("Válaszd ki a helyes megoldást:", q_item["opciok"], key=f"dyn_exam_{st.session_state.exam_q_idx}")
 
-        if st.button("⚡ Válasz beküldése", key=f"exam_btn_{st.session_state.exam_q_idx}"):
-            if exam_ans.startswith(q_item["helyes"]):
+        if st.button("⚡ Válasz beküldése", key=f"dyn_btn_{st.session_state.exam_q_idx}"):
+            if exam_ans == q_item["helyes_valasz"]:
                 st.session_state.exam_score += 1
                 st.session_state.exam_q_idx += 1
                 st.toast(f"✅ Helyes! {q_item['magyarazat']}")
@@ -821,5 +839,5 @@ with tab9:
             else:
                 st.session_state.exam_lives -= 1
                 st.session_state.exam_q_idx += 1
-                st.toast(f"❌ Rossz válasz! (-1 élet) Helyes: {q_item['helyes']}")
+                st.toast(f"❌ Rossz válasz! (-1 élet) Helyes: {q_item['helyes_valasz']}")
                 st.rerun()
