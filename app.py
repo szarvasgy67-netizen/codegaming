@@ -809,40 +809,34 @@ with tab9:
 
     st.divider()
 
-    # Vizsga állapotok kezelése
-    if st.session_state.exam_lives <= 0:
-        st.error("💀 **Elfogyott mind a 3 életed!** Kattints az **Új, véletlenszerű vizsgasor** gombra egy friss feladatsorhoz!")
-    elif st.session_state.exam_score >= 5:
-        st.balloons()
-        st.success("🏆 **GRATULÁLOK! SIKERES MESTERVIZSGA (+100 XP)!** Teljesítetted mind az 5 dinamikus kihívást!")
-        add_xp(100, f"master_exam_{st.session_state.xp}")
-        st.markdown(f"""
-        ### 📜 Hivatalos Fintech & Webshop Masterclass Oklevél
-        * **Minősítés:** Junior / Medior Full-Stack & Data Architekt
-        * **Aktuális rang:** {rank_title}
-        * **Összegyűjtött XP:** {st.session_state.xp} XP
-        * **Elsajátított területek:** Python (Pandas), SQL, Java (Spring/Stream), Power BI (DAX), Algoritmusok & Big-O
-        """)
-    else:
-        pool = st.session_state.dynamic_exam_pool
-        q_item = pool[st.session_state.exam_q_idx % len(pool)]
+    # Állapotkezelés közvetlenül a text_area saját kulcsán (editor_key)!
+    editor_key = f"editor_{sb_choice}"
+    pool_key = f"sb_pool_{sb_choice}"
 
-        st.subheader(f"{st.session_state.exam_score + 1}. kérdés • Témakör: {q_item['kategoria']}")
-        st.write(f"**{q_item['kerdes']}**")
+    if editor_key not in st.session_state:
+        st.session_state[editor_key] = ""
+    if pool_key not in st.session_state:
+        combined = sb["valodi_kockak"] + sb["csali_kockak"]
+        random.shuffle(combined)
+        st.session_state[pool_key] = combined
 
-        exam_ans = st.radio("Válaszd ki a helyes megoldást:", q_item["opciok"], key=f"dyn_exam_{st.session_state.exam_q_idx}")
-
-        if st.button("⚡ Válasz beküldése", key=f"dyn_btn_{st.session_state.exam_q_idx}"):
-            if exam_ans == q_item["helyes_valasz"]:
-                st.session_state.exam_score += 1
-                st.session_state.exam_q_idx += 1
-                st.toast(f"✅ Helyes! {q_item['magyarazat']}")
+    st.markdown("**🧱 Kattintható szó-kockák (50% valódi + 50% más nyelvű csali):**")
+    cols = st.columns(5)
+    for i, token in enumerate(st.session_state[pool_key]):
+        with cols[i % 5]:
+            if st.button(f"`{token}`", key=f"tok_{sb_choice}_{i}", use_container_width=True):
+                current_val = st.session_state[editor_key]
+                separator = " " if current_val and not current_val.endswith("\n") else ""
+                st.session_state[editor_key] = current_val + separator + token
                 st.rerun()
-            else:
-                st.session_state.exam_lives -= 1
-                st.session_state.exam_q_idx += 1
-                st.toast(f"❌ Rossz válasz! (-1 élet) Helyes: {q_item['helyes_valasz']}")
-                st.rerun()
+
+    # Szerkeszthető kódablak (közvetlenül az editor_key-hez kötve, value nélkül!)
+    user_built_code = st.text_area(
+        "✍️ Kód-szerkesztő (A kockák ide pakolnak, de szabadon bele is írhatsz / javíthatsz!):",
+        height=110,
+        key=editor_key
+    )
+
 # --- 10. FÜL: KÓD-LEGÓ SANDBOX (SAJÁT KÓD ÍRÁSA + 50% CSALI-SZAVAK) ---
 with tab10:
     st.header("🧩 Kód-Legó Sandbox: Építs saját kódot (50% csali-szóval!)")
