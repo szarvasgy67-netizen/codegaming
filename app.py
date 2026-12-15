@@ -330,84 +330,6 @@ WHERE SUM(osszeg_huf) > 200000;"""
                 add_xp(50)
             else:
                 st.error("❌ Gondold végig: a Power BI csak olvasni tudja az adatot, de a rossz bemenetből torz statisztikát számol.")
-# --- 7. FÜL: TOP 90% PARANCSOK (PÁRHUZAMOS ROSETTA-KŐ & VILLÁM-ARÉNA) ---
-with tab7:
-    st.header("⚡ A Programozás 90%-a: Top 10 Parancs 4 Nyelven")
-    st.write("A legtöbb kód ugyanazt a 10 parancsot ismétli, csak más ruhában. Válassz egy küldetést, és nézd meg egymás mellett a 4 szoftver leggyakoribb parancsait!")
-
-    TOP_90_COMMANDS = {
-        "1. 🎯 SZŰRÉS (Csak a VIP tételek kellenek)": {
-            "sztori": "A főnök csak a 100.000 Ft feletti, sikeres tranzakciókat akarja látni.",
-            "parancsok": {
-                "🐍 Python (Pandas)": ("df[df['osszeg'] > 100000]", "Szögletes zárójeles maszk (`df[...]`) vagy `.query()`"),
-                "🗄️ SQL": ("WHERE osszeg > 100000", "A `WHERE` a kapuőr: a nem megfelelő sorokat be sem engedi."),
-                "☕ Java (Stream)": (".filter(t -> t.getOsszeg() > 100000)", "A `.filter()` átengedi az igaz feltételű objektumokat."),
-                "📊 Power BI (DAX)": ("FILTER(Tabla, Tabla[osszeg] > 100000)", "Vagy `CALCULATE(..., Tabla[osszeg] > 100000)`")
-            },
-            "kviz": "Melyik parancs szűr soronként az SQL-ben, még az összesítés előtt?",
-            "opciok": ["A) WHERE", "B) GROUP BY", "C) ORDER BY"],
-            "helyes": "A)"
-        },
-        "2. 🧮 ÖSSZESÍTÉS (Mennyi a bevétel kategóriánként?)": {
-            "sztori": "Csoportosítsd az adatokat kategóriánként, és add össze a bevételt!",
-            "parancsok": {
-                "🐍 Python (Pandas)": ("df.groupby('kategoria')['osszeg'].sum()", "Előbb kupacokba rakjuk (`groupby`), utána összeadjuk (`.sum()`)."),
-                "🗄️ SQL": ("SELECT kategoria, SUM(osszeg) FROM t GROUP BY kategoria", "Két kötelező pár: a `SUM()` és a `GROUP BY`."),
-                "☕ Java (Stream)": (".collect(groupingBy(T::getKat, summingDouble(T::getOsszeg)))", "A `Collectors.groupingBy` csinálja a csoportosítást."),
-                "📊 Power BI (DAX)": ("SUMMARIZE(Tabla, Tabla[kat], \"Ossz\", SUM(Tabla[osszeg]))", "Vagy egyszerűen egy mátrix vizuál + `SUM()` measure.")
-            },
-            "kviz": "Mi történik a Pandasban, ha csak `df.groupby('kategoria')`-t írsz összesítő függvény (`.sum()`, `.count()`) nélkül?",
-            "opciok": ["A) Nem ír ki táblázatot, csak egy várakozó `DataFrameGroupBy` objektumot ad.", "B) Törli a kategóriákat.", "C) Átlagot számol."],
-            "helyes": "A)"
-        },
-        "3. ➕ ÚJ OSZLOP / SZÁMÍTÁS (Bruttó ár = Nettó * 1.27)": {
-            "sztori": "Számold ki minden sorra az ÁFÁ-s árat egy új oszlopba!",
-            "parancsok": {
-                "🐍 Python (Pandas)": ("df['brutto'] = df['netto'] * 1.27", "Vektorizált művelet: egyszerre szorozza meg az egész oszlopot."),
-                "🗄️ SQL": ("SELECT netto, netto * 1.27 AS brutto FROM termekek", "Az `AS` adja az új számított oszlop nevét."),
-                "☕ Java (Stream)": (".map(ar -> ar * 1.27)", "A `.map()` minden elemet átalakít egy új értékké."),
-                "📊 Power BI (DAX)": ("Brutto = Tabla[netto] * 1.27", "Számított oszlopnál soronként szoroz.")
-            },
-            "kviz": "Melyik Java Stream parancs alakítja át a lista minden elemét (pl. nettóból bruttóba)?",
-            "opciok": ["A) .filter()", "B) .map()", "C) .delete()"],
-            "helyes": "B)"
-        },
-        "4. 🔗 ÖSSZEKAPCSOLÁS (Tranzakció + Ügyfél neve)": {
-            "sztori": "A tranzakciók táblában csak az `ugyfel_id` van meg. Hozd át mellé az ügyfél nevét!",
-            "parancsok": {
-                "🐍 Python (Pandas)": ("pd.merge(tranz, ugyfel, on='ugyfel_id', how='left')", "A `merge` az Excel FKERES / SQL JOIN megfelelője."),
-                "🗄️ SQL": ("FROM tranz t LEFT JOIN ugyfel u ON t.ugyfel_id = u.id", "Az `ON` mondja meg, melyik két kulcs ér össze."),
-                "☕ Java": ("tranzakcio.getUgyfel().getNev()", "Objektum-orientált világban közvetlen hivatkozással lépünk át."),
-                "📊 Power BI (DAX)": ("UgyfelNev = RELATED(Ugyfel[nev])", "A Model nézetben behúzott nyíl mentén nyúl át.")
-            },
-            "kviz": "Melyik DAX függvény húzza át a kapcsolt táblából az ügyfél nevét?",
-            "opciok": ["A) MERGE()", "B) RELATED()", "C) JOIN()"],
-            "helyes": "B)"
-        },
-        "5. 🛡️ ÜRES ÉRTÉK MENTÉSE (NULL / NaN bombák hatástalanítása)": {
-            "sztori": "Ha egy mező üres (`NULL` / `None`), ne omoljon össze a matek, hanem legyen `0`!",
-            "parancsok": {
-                "🐍 Python (Pandas)": ("df['osszeg'] = df['osszeg'].fillna(0)", "A `.fillna()` betömi a lyukakat a táblázatban."),
-                "🗄️ SQL": ("SELECT COALESCE(osszeg, 0) FROM tranzakciok", "Ha az első paraméter NULL, a másodikat adja vissza."),
-                "☕ Java": ("Optional.ofNullable(osszeg).orElse(0.0)", "Az `Optional` véd a rettegett `NullPointerException` ellen."),
-                "📊 Power BI (DAX)": ("Osszeg = COALESCE(SUM(Tabla[osszeg]), 0)", "Ugyanaz a parancs, mint SQL-ben: üres helyett 0-t mutat.")
-            },
-            "kviz": "Melyik parancs neve azonos az SQL-ben és a Power BI DAX-ban is az üres értékek cseréjére?",
-            "opciok": ["A) fillna()", "B) COALESCE()", "C) Optional()"],
-            "helyes": "B)"
-        },
-        "6. 🏆 RENDEZÉS & TOP LISTA (Ki a Top 3 vásárló?)": {
-            "sztori": "Rendezd csökkenő sorrendbe a költéseket, és csak az első 3-at mutasd!",
-            "parancsok": {
-                "🐍 Python (Pandas)": ("df.sort_values('osszeg', ascending=False).head(3)", "`ascending=False` = csökkenő, `.head(3)` = első 3 sor."),
-                "🗄️ SQL": ("ORDER BY osszeg DESC LIMIT 3", "`DESC` = csökkenő (Descending), `LIMIT 3` = top 3."),
-                "☕ Java (Stream)": (".sorted(Comparator.reverseOrder()).limit(3)", "A `.limit(3)` itt is levágja a lista végét."),
-                "📊 Power BI (DAX)": ("TOPN(3, Tabla, Tabla[osszeg], DESC)", "Közvetlenül egy Top N virtuális táblát ad vissza.")
-            },
-            "kviz": "Mit jelent az SQL-ben és a DAX-ban is a `DESC` kulcsszó?",
-            "opciok": ["A) Csökkenő sorrendet (legnagyobbtól a legkisebbig).", "B) Növekvő sorrendet.", "C) A tábla leírását."],
-            "helyes": "A)"
-        },
 # --- 7. FÜL: TOP 90% PARANCSOK + NYELVTANI MONDATELEMZŐ (1/2 rész) ---
 with tab7:
     st.header("⚡ A Programozás 90%-a: Top Parancsok & Nyelvtani Röntgen")
@@ -582,4 +504,5 @@ with tab7:
             st.warning("⚠️ Még nem választottad ki az összes mondatrészt!")
         else:
             st.error("❌ A sorrend még nem stimmel! Nézd meg a fenti Nyelvtani Röntgen táblázatot, melyik mondatrész jön előbb.")
+
 
