@@ -483,6 +483,9 @@ with tab8:
             "⚡ 2. Hash Map / Dictionary (O(1) azonnali csalás-ellenőrzés)",
             "🐢 3. Big-O Sebességmérő (Miért fagy le a dupla ciklus?)",
             "🔄 4. Rekurzió (Mappák és céges hierarchia bejárása)",
+            "📊 5. Sorba rendezés: Bubble Sort vs. QuickSort (Oszd meg és uralkodj!)",
+            "🕸️ 6. Gráfok & Útvonalkeresés (Pénzmosási láncok felderítése)",
+
         ]
     )
 
