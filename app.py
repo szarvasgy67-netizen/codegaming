@@ -67,15 +67,17 @@ xray_mode = c4.toggle("🩻 Röntgen-mód", value=True)
 
 st.divider()
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
     "🧱 1. City Lego (6 Alapelv)",
     "🔍 2. Nyomozás",
     "💥 3. Káosz-mérnök",
     "💼 4. CEO Szimulátor",
     "🏗️ 5. Kód-Röntgen (30 mp)",
     "🛠️ 6. Hibakereső & Pipeline",
-    "⚡ 7. Kódszó-Szótár (Villám)",
+    "⚡ 7. Top 90% & Nyelvtan",
+    "🧠 8. Algoritmus Aréna",
 ])
+
 
 # --- 1. FÜL: CITY LEGO ---
 with tab1:
@@ -447,4 +449,144 @@ with tab7:
             st.warning("⚠️ Még nem választottad ki az összes mondatrészt!")
         else:
             st.error("❌ A sorrend még nem stimmel! Nézd meg a fenti kártyákon a mondatrészeket.")
+
+# --- 8. FÜL: JÁTÉKOS ALGORITMUS ARÉNA ---
+with tab8:
+    st.header("🧠 Algoritmus Aréna: Hogyan gondolkodik a gép villámgyorsan?")
+    st.write("Az egyetemi algoritmusokat itt nem száraz matekkal, hanem **valós fintech sebesség-tesztekkel és interaktív léptetéssel** érted meg!")
+
+    algo_topic = st.selectbox(
+        "Válassz egy kulcsfontosságú algoritmust / elvet:",
+        [
+            "🔍 1. Lineáris vs. Bináris keresés (1 millió tranzakció átkutatása)",
+            "⚡ 2. Hash Map / Dictionary (O(1) azonnali csalás-ellenőrzés)",
+            "🐢 3. Big-O Sebességmérő (Miért fagy le a dupla ciklus?)",
+            "🔄 4. Rekurzió (Mappák és céges hierarchia bejárása)",
+        ]
+    )
+
+    st.divider()
+
+    # === 1. BINÁRIS KERESÉS SZIMULÁTOR ===
+    if "Bináris" in algo_topic:
+        st.subheader("🔍 Keresés 1.000.000 rendezett tranzakció között")
+        st.info("💡 **Alapelv:** Ha a lista sorba van rendezve, sosem egyesével nézzük végig (`O(n)`), hanem mindig középen felezzük (`O(log n)` – mint a telefonkönyvet).")
+
+        c_lin, c_bin = st.columns(2)
+        with c_lin:
+            st.warning("🐢 **Lineáris keresés (Egyesével)**\n\n1.000.000 elemnél legrosszabb esetben **1.000.000 lépés**.")
+            st.code("for id in tranzakcio_ids:\n    if id == keresett: return True", language="python")
+        with c_bin:
+            st.success("🚀 **Bináris keresés (Felező)**\n\n1.000.000 elemnél legrosszabb esetben is csak **20 lépés**!")
+            st.code("while bal <= jobb:\n    kozep = (bal + jobb) // 2\n    # Mindig eldobjuk a lista felét!", language="python")
+
+        st.markdown("### 🎮 Próbáld ki élőben! Találd meg a `73`-as tranzakciót felezéssel:")
+        lista = [10, 22, 35, 48, 51, 64, 73, 89, 95]
+        st.write(f"**Rendezett lista (9 elem):** `{lista}`")
+
+        lepes = st.radio(
+            "1. lépés: A lista középső eleme az `51` (index: 4). A `73` nagyobb, mint `51`. Merre megy tovább az algoritmus?",
+            [
+                "A) Eldobja a bal oldalt (`10..51`), és csak a jobb oldali `[64, 73, 89, 95]` részben keres tovább.",
+                "B) Újrakezdi az elejéről (`10`-től).",
+                "C) Összekeveri a listát."
+            ],
+            key="bin_q"
+        )
+        if st.button("🔎 Lépés ellenőrzése (+30 XP)", key="bin_btn"):
+            if lepes.startswith("A)"):
+                st.success("🎯 **Telitalálat! (+30 XP)** Egyetlen összehasonlítással kidobtuk a fél adatbázist!")
+                add_xp(30)
+            else:
+                st.error("❌ Mivel a lista rendezett, az `51`-nél kisebb számok között biztosan nincs ott a `73`!")
+
+    # === 2. HASH MAP / DICTIONARY ===
+    elif "Hash Map" in algo_topic:
+        st.subheader("⚡ Hash Map (Python `dict` / Java `HashMap`): Azonnali találat")
+        st.info("💡 **Alapelv:** A lista (`list`) olyan, mint egy kupac számla az asztalon: végig kell túrni. A Hash Map (`dict` / `set`) olyan, mint egy iratrendező fiók pontos címkével: **1 lépésből (`O(1)`)** megvan az adat!")
+
+        col1, col2 = st.columns(2)
+        with col1:
+            st.error("🐢 **Lassú lista-keresés (`O(n)`)**")
+            st.code("tiltott_kartyak = ['1111', '2222', ...]\nif kartya in tiltott_kartyak: # Végignézi mindet!", language="python")
+        with col2:
+            st.success("⚡ **Villámgyors Hash Set (`O(1)`)**")
+            st.code("tiltott_set = {'1111', '2222', ...}\nif kartya in tiltott_set: # Azonnali ugrás!", language="python")
+
+        q_hash = st.radio(
+            "Egy fizetési kapun másodpercenként 5.000 kártyát ellenőrzünk egy 100.000 elemű tiltólistán. Melyik adatszerkezetet használod?",
+            [
+                "A) Sima Python `list` vagy Java `ArrayList`.",
+                "B) Hash-alapú `set` vagy `dict` (`HashMap`), mert a keresési ideje független a mérettől.",
+                "C) Szöveges fájlt minden kérésnél."
+            ],
+            key="hash_q"
+        )
+        if st.button("⚡ Válasz ellenőrzése (+30 XP)", key="hash_btn"):
+            if q_hash.startswith("B)"):
+                st.success("🎯 **Helyes! (+30 XP)** A Hash-tábla a modern szoftverek leggyakoribb gyorsító trükkje!")
+                add_xp(30)
+            else:
+                st.error("❌ Listánál 100.000 elem átvizsgálása minden egyes fizetésnél lefagyasztaná a szervert.")
+
+    # === 3. BIG-O SEBESSÉGMÉRŐ ===
+    elif "Big-O" in algo_topic:
+        st.subheader("🐢 Big-O Komplexitás: Hány műveletet végez a gép?")
+        st.write("Húzd a csúszkát, és nézd meg, hogyan robban fel a műveletszám, ha **ciklusba ágyazol egy másik ciklust (`O(n²)`)**!")
+
+        n_elems = st.slider("Adatsorok száma (N):", min_value=10, max_value=10000, value=1000, step=100)
+
+        m1, m2, m3 = st.columns(3)
+        m1.metric("⚡ O(1) - Hash lookup", "1 művelet", "Azonnali")
+        m2.metric("🚗 O(n) - Egy ciklus", f"{n_elems:,} művelet", "Lineáris (OK)")
+        m3.metric("💥 O(n²) - Dupla ciklus", f"{n_elems**2:,} művelet", "Veszélyes!", delta_color="inverse")
+
+        st.code("""# VESZÉLYES O(n²) MINTA (Ciklus a ciklusban):
+for u in ugyfelek:          # 10.000-szer fut
+    for t in tranzakciok:   # 10.000-szer fut -> 100.000.000 lépés!
+        if u.id == t.ugyfel_id: ...""", language="python")
+
+        q_bigo = st.radio(
+            "Hogyan váltod ki a lassú `O(n²)` dupla ciklust két tábla összekapcsolásánál?",
+            [
+                "A) Gyorsabb processzort veszel.",
+                "B) SQL `JOIN`-nal, Pandas `merge()`-dzsel vagy Hash Map (`dict`) indexeléssel `O(n)`-re gyorsítod.",
+                "C) Ráteszel még egy harmadik ciklust."
+            ],
+            key="bigo_q"
+        )
+        if st.button("🚀 Optimalizálás ellenőrzése (+35 XP)", key="bigo_btn"):
+            if q_bigo.startswith("B)"):
+                st.balloons()
+                st.success("🏆 **Senior gondolkodás! (+35 XP)** Ezért használunk JOIN-t és Hash-indexet dupla ciklus helyett!")
+                add_xp(35)
+            else:
+                st.error("❌ A hardver nem ment meg egy négyzetes (`O(n²)`) algoritmustól!")
+
+    # === 4. REKURZIÓ ===
+    elif "Rekurzió" in algo_topic:
+        st.subheader("🔄 Rekurzió: Amikor egy függvény önmagát hívja meg")
+        st.info("💡 **Alapelv:** Mint az orosz matrjoska baba. Akkor használjuk, ha nem tudjuk előre, milyen mély a szerkezet (pl. mappák a mappákban, vagy cégcsoport leányvállalatai).")
+
+        st.code("""def mappa_meret(mappa):
+    osszeg = mappa.sajat_meret
+    for almappa in mappa.almappak:
+        osszeg += mappa_meret(almappa)  # <--- ÖNMAGÁT HÍVJA MEG!
+    return osszeg  # Kilépési pont, ha nincs több almappa""", language="python")
+
+        q_rec = st.radio(
+            "Mi a legfontosabb szabály minden rekurzív algoritmusnál, különben `RecursionError` (végtelen hívás) lesz a vége?",
+            [
+                "A) Kell egy kilépési feltétel (Base Case), ahol már nem hívja meg újra önmagát.",
+                "B) Mindig `for` ciklust kell írni elé.",
+                "C) Csak egész számokkal működik."
+            ],
+            key="rec_q"
+        )
+        if st.button("🔄 Rekurzió ellenőrzése (+30 XP)", key="rec_btn"):
+            if q_rec.startswith("A)"):
+                st.success("🎯 **Tökéletes! (+30 XP)** Kilépési feltétel nélkül a rekurzió megtölti a memóriát (Stack Overflow)!")
+                add_xp(30)
+            else:
+                st.error("❌ Kilépési feltétel (Base Case) nélkül a függvény a végtelenségig hívná önmagát.")
 
