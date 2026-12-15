@@ -89,7 +89,7 @@ xray_mode = c5.toggle("🩻 Röntgen-mód", value=True)
 st.progress(rank_progress, text=f"{rank_next} | Teljesített feladatok: {len(st.session_state.completed_tasks)} db")
 st.divider()
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "🧱 1. City Lego",
     "🔍 2. Nyomozás",
     "💥 3. Káosz-mérnök",
@@ -99,7 +99,9 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
     "⚡ 7. Top 90% & Nyelvtan",
     "🧠 8. Algoritmusok",
     "🎓 9. Mestervizsga",
+    "🧩 10. Kód-Legó Sandbox",
 ])
+
 
 # --- 1. FÜL: CITY LEGO ---
 with tab1:
@@ -841,3 +843,123 @@ with tab9:
                 st.session_state.exam_q_idx += 1
                 st.toast(f"❌ Rossz válasz! (-1 élet) Helyes: {q_item['helyes_valasz']}")
                 st.rerun()
+# --- 10. FÜL: KÓD-LEGÓ SANDBOX (SAJÁT KÓD ÍRÁSA + 50% CSALI-SZAVAK) ---
+with tab10:
+    st.header("🧩 Kód-Legó Sandbox: Építs saját kódot (50% csali-szóval!)")
+    st.write("Kattints a szó-kockákra (vagy írd át szabadon a szerkesztőben), és rakd össze a működő kódot! Vigyázat: **a szavak fele más nyelvekből származó csapda**!")
+
+    SANDBOX_CHALLENGES = {
+        "🐍 Python (Pandas): VIP tételek szűrése és összegzése": {
+            "nyelv": "python",
+            "feladat": "Írj egy Python kifejezést, ami kiszűri az `osszeg_huf > 100000` sorokat a `df_tranzakciok` táblából, és összeadja (`sum()`) az összegeket!",
+            "valodi_kockak": ["df_tranzakciok[", "df_tranzakciok['osszeg_huf']", "> 100000", "]['osszeg_huf']", ".sum()"],
+            "csali_kockak": ["SELECT", "WHERE", "SUM(osszeg_huf)", "CALCULATE(", "GROUP BY"],
+            "tipp": "Szintaxis: `tabla[tabla['oszlop'] > ertek]['oszlop'].sum()`",
+            "elvart_eredmeny": 970000
+        },
+        "🗄️ SQL: Kategóriánkénti átlagbevétel (csökkenő sorrendben)": {
+            "nyelv": "sql",
+            "feladat": "Állíts össze egy SQL lekérdezést, ami lekéri a `kategoria` és az átlagos (`AVG(osszeg_huf)`) összeget a `tranzakciok` táblából, kategóriánként csoportosítva!",
+            "valodi_kockak": ["SELECT", "kategoria,", "AVG(osszeg_huf)", "FROM tranzakciok", "GROUP BY kategoria;"],
+            "csali_kockak": [".groupby('kategoria')", "df['osszeg_huf']", "AVERAGE(", "RELATED(", ".mean()"],
+            "tipp": "Szórend: `SELECT oszlop, AVG(...) FROM tabla GROUP BY oszlop;`",
+            "kotelezo_reszek": ["SELECT", "KATEGORIA", "AVG(OSSZEG_HUF)", "FROM TRANZAKCIOK", "GROUP BY KATEGORIA"]
+        },
+        "☕ Java: Nettó ár bruttósítása (27% ÁFA) metódusban": {
+            "nyelv": "java",
+            "feladat": "Rakd össze a Java metódus törzsét, ami visszaadja (`return`) a `netto * 1.27` értéket pontosvesszővel a végén!",
+            "valodi_kockak": ["public double", "bruttoAr(double netto) {", "return", "netto * 1.27;", "}"],
+            "csali_kockak": ["def brutto_ar(netto):", "SELECT", "AS brutto", "VAR Netto =", "COALESCE("],
+            "tipp": "Java-ban kötelező a visszatérési típus (`public double`), a kapcsos zárójel `{}` és a `;`!",
+            "kotelezo_reszek": ["PUBLIC DOUBLE", "DOUBLE NETTO", "RETURN", "NETTO * 1.27;"]
+        },
+        "📊 Power BI (DAX): Csak a 'Sikeres' tranzakciók bevétele": {
+            "nyelv": "dax",
+            "feladat": "Építsd fel a DAX measure-t, ami a `CALCULATE` segítségével kiszámolja a `SUM(Tranzakciok[osszeg_huf])` értékét ott, ahol a `Tranzakciok[statusz] = \"Sikeres\"`!",
+            "valodi_kockak": ["SikeresBevetel =", "CALCULATE(", "SUM(Tranzakciok[osszeg_huf]),", "Tranzakciok[statusz] = \"Sikeres\"", ")"],
+            "csali_kockak": ["WHERE statusz = 'Sikeres'", "df[df['statusz']", ".filter(t ->", "GROUP BY", ".sum()"],
+            "tipp": "DAX képlet: `Nev = CALCULATE( SUM(Tabla[oszlop]), Tabla[oszlop] = \"Ertek\" )`",
+            "kotelezo_reszek": ["CALCULATE(", "SUM(TRANZAKCIOK[OSSZEG_HUF])", "TRANZAKCIOK[STATUSZ]", "\"SIKERES\""]
+        }
+    }
+
+    sb_choice = st.selectbox("🎯 Válassz kódépítő kihívást:", list(SANDBOX_CHALLENGES.keys()), key="sb_select")
+    sb = SANDBOX_CHALLENGES[sb_choice]
+
+    st.info(f"📋 **Küldetés:** {sb['feladat']}")
+
+    # Állapotkezelés a kattintható szó-kockákhoz
+    state_key = f"sb_code_{sb_choice}"
+    pool_key = f"sb_pool_{sb_choice}"
+
+    if state_key not in st.session_state:
+        st.session_state[state_key] = ""
+    if pool_key not in st.session_state:
+        combined = sb["valodi_kockak"] + sb["csali_kockak"]
+        random.shuffle(combined)
+        st.session_state[pool_key] = combined
+
+    st.markdown("**🧱 Kattintható szó-kockák (50% valódi + 50% más nyelvű csali):**")
+    cols = st.columns(5)
+    for i, token in enumerate(st.session_state[pool_key]):
+        with cols[i % 5]:
+            if st.button(f"`{token}`", key=f"tok_{sb_choice}_{i}", use_container_width=True):
+                separator = " " if st.session_state[state_key] and not st.session_state[state_key].endswith("\n") else ""
+                st.session_state[state_key] += separator + token
+                st.rerun()
+
+    # Szerkeszthető kódablak (kézzel is beleírhatsz vagy javíthatsz!)
+    user_built_code = st.text_area(
+        "✍️ Kód-szerkesztő (A kockák ide pakolnak, de szabadon bele is írhatsz / javíthatsz!):",
+        value=st.session_state[state_key],
+        height=110,
+        key=f"editor_{sb_choice}"
+    )
+    # Szinkronizáljuk a kézi módosítást a session_state-tel
+    st.session_state[state_key] = user_built_code
+
+    b_col1, b_col2, b_col3 = st.columns([1.2, 1, 2])
+    with b_col1:
+        run_check = st.button("🚀 Kód futtatása & Kiértékelés (+50 XP)", key=f"sb_run_{sb_choice}", type="primary")
+    with b_col2:
+        if st.button("🗑️ Kód törlése / Újrakeverés", key=f"sb_clear_{sb_choice}"):
+            st.session_state[state_key] = ""
+            combined = sb["valodi_kockak"] + sb["csali_kockak"]
+            random.shuffle(combined)
+            st.session_state[pool_key] = combined
+            st.rerun()
+    with b_col3:
+        with st.expander("💡 Elakadtál? Kattints a szerkezeti puskához!"):
+            st.code(sb["tipp"], language=sb["nyelv"])
+
+    if run_check:
+        code_clean = user_built_code.strip()
+        if not code_clean:
+            st.warning("⚠️ Előbb rakj össze vagy írj be egy kódot a szerkesztőbe!")
+        elif sb["nyelv"] == "python":
+            try:
+                # Élő Python kiértékelés a valódi DataFrame-en!
+                local_ns = {"df_tranzakciok": df_tranzakciok.copy(), "pd": pd}
+                result = eval(code_clean, {}, local_ns)
+                if result == sb["elvart_eredmeny"]:
+                    st.balloons()
+                    st.success(f"🏆 **HIBÁTLAN ÉLŐ FUTÁS! (+50 XP)** A kódod lefutott, az eredmény pontosan `{result:,.0f}` Ft!")
+                    add_xp(50, f"sandbox_{sb_choice}")
+                else:
+                    st.warning(f"⚠️ A Python kód szintaktikailag jó és lefutott, de az eredmény `{result}` lett (elvárt: `{sb['elvart_eredmeny']}`).")
+            except Exception as e:
+                st.error(f"💥 **Szintaktikai vagy futási hiba:** `{e}` — Ellenőrizd, nem maradt-e benne SQL/DAX csali-szó!")
+        else:
+            # SQL, Java, DAX strukturális és kulcsszó-kiértékelés
+            upper_code = " ".join(code_clean.upper().split())
+            hianyzo = [req for req in sb["kotelezo_reszek"] if req not in upper_code]
+            csali_talalat = [c for c in sb["csali_kockak"] if c.upper() in upper_code]
+
+            if csali_talalat:
+                st.error(f"🚨 **Csali-szó csapda!** Más nyelvből származó elemet hagytál a kódban: `{', '.join(csali_talalat)}`")
+            elif hianyzo:
+                st.warning(f"⚠️ Majdnem jó, de még hiányzik vagy hibás ez a rész: `{hianyzo[0]}`")
+            else:
+                st.balloons()
+                st.success("🏆 **TÖKÉLETES KÓD! (+50 XP)** Kiszűrted az összes csali-szót, és hibátlan szintaxist építettél!")
+                add_xp(50, f"sandbox_{sb_choice}")
