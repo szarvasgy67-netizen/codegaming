@@ -65,15 +65,15 @@ xray_mode = c4.toggle("🩻 Röntgen-mód", value=True)
 
 st.divider()
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
     "🧱 1. City Lego (6 Alapelv)",
     "🔍 2. Nyomozás",
     "💥 3. Káosz-mérnök",
     "💼 4. CEO Szimulátor",
     "🏗️ 5. Kód-Röntgen (30 mp)",
     "🛠️ 6. Hibakereső & Pipeline",
+    "⚡ 7. Kódszó-Szótár (Villám)",
 ])
-
 
 # --- 1. FÜL: CITY LEGO ---
 with tab1:
@@ -330,3 +330,136 @@ WHERE SUM(osszeg_huf) > 200000;"""
                 add_xp(50)
             else:
                 st.error("❌ Gondold végig: a Power BI csak olvasni tudja az adatot, de a rossz bemenetből torz statisztikát számol.")
+# --- 7. FÜL: TOP 90% PARANCSOK (PÁRHUZAMOS ROSETTA-KŐ & VILLÁM-ARÉNA) ---
+with tab7:
+    st.header("⚡ A Programozás 90%-a: Top 10 Parancs 4 Nyelven")
+    st.write("A legtöbb kód ugyanazt a 10 parancsot ismétli, csak más ruhában. Válassz egy küldetést, és nézd meg egymás mellett a 4 szoftver leggyakoribb parancsait!")
+
+    TOP_90_COMMANDS = {
+        "1. 🎯 SZŰRÉS (Csak a VIP tételek kellenek)": {
+            "sztori": "A főnök csak a 100.000 Ft feletti, sikeres tranzakciókat akarja látni.",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df[df['osszeg'] > 100000]", "Szögletes zárójeles maszk (`df[...]`) vagy `.query()`"),
+                "🗄️ SQL": ("WHERE osszeg > 100000", "A `WHERE` a kapuőr: a nem megfelelő sorokat be sem engedi."),
+                "☕ Java (Stream)": (".filter(t -> t.getOsszeg() > 100000)", "A `.filter()` átengedi az igaz feltételű objektumokat."),
+                "📊 Power BI (DAX)": ("FILTER(Tabla, Tabla[osszeg] > 100000)", "Vagy `CALCULATE(..., Tabla[osszeg] > 100000)`")
+            },
+            "kviz": "Melyik parancs szűr soronként az SQL-ben, még az összesítés előtt?",
+            "opciok": ["A) WHERE", "B) GROUP BY", "C) ORDER BY"],
+            "helyes": "A)"
+        },
+        "2. 🧮 ÖSSZESÍTÉS (Mennyi a bevétel kategóriánként?)": {
+            "sztori": "Csoportosítsd az adatokat kategóriánként, és add össze a bevételt!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df.groupby('kategoria')['osszeg'].sum()", "Előbb kupacokba rakjuk (`groupby`), utána összeadjuk (`.sum()`)."),
+                "🗄️ SQL": ("SELECT kategoria, SUM(osszeg) FROM t GROUP BY kategoria", "Két kötelező pár: a `SUM()` és a `GROUP BY`."),
+                "☕ Java (Stream)": (".collect(groupingBy(T::getKat, summingDouble(T::getOsszeg)))", "A `Collectors.groupingBy` csinálja a csoportosítást."),
+                "📊 Power BI (DAX)": ("SUMMARIZE(Tabla, Tabla[kat], \"Ossz\", SUM(Tabla[osszeg]))", "Vagy egyszerűen egy mátrix vizuál + `SUM()` measure.")
+            },
+            "kviz": "Mi történik a Pandasban, ha csak `df.groupby('kategoria')`-t írsz összesítő függvény (`.sum()`, `.count()`) nélkül?",
+            "opciok": ["A) Nem ír ki táblázatot, csak egy várakozó `DataFrameGroupBy` objektumot ad.", "B) Törli a kategóriákat.", "C) Átlagot számol."],
+            "helyes": "A)"
+        },
+        "3. ➕ ÚJ OSZLOP / SZÁMÍTÁS (Bruttó ár = Nettó * 1.27)": {
+            "sztori": "Számold ki minden sorra az ÁFÁ-s árat egy új oszlopba!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df['brutto'] = df['netto'] * 1.27", "Vektorizált művelet: egyszerre szorozza meg az egész oszlopot."),
+                "🗄️ SQL": ("SELECT netto, netto * 1.27 AS brutto FROM termekek", "Az `AS` adja az új számított oszlop nevét."),
+                "☕ Java (Stream)": (".map(ar -> ar * 1.27)", "A `.map()` minden elemet átalakít egy új értékké."),
+                "📊 Power BI (DAX)": ("Brutto = Tabla[netto] * 1.27", "Számított oszlopnál soronként szoroz.")
+            },
+            "kviz": "Melyik Java Stream parancs alakítja át a lista minden elemét (pl. nettóból bruttóba)?",
+            "opciok": ["A) .filter()", "B) .map()", "C) .delete()"],
+            "helyes": "B)"
+        },
+        "4. 🔗 ÖSSZEKAPCSOLÁS (Tranzakció + Ügyfél neve)": {
+            "sztori": "A tranzakciók táblában csak az `ugyfel_id` van meg. Hozd át mellé az ügyfél nevét!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("pd.merge(tranz, ugyfel, on='ugyfel_id', how='left')", "A `merge` az Excel FKERES / SQL JOIN megfelelője."),
+                "🗄️ SQL": ("FROM tranz t LEFT JOIN ugyfel u ON t.ugyfel_id = u.id", "Az `ON` mondja meg, melyik két kulcs ér össze."),
+                "☕ Java": ("tranzakcio.getUgyfel().getNev()", "Objektum-orientált világban közvetlen hivatkozással lépünk át."),
+                "📊 Power BI (DAX)": ("UgyfelNev = RELATED(Ugyfel[nev])", "A Model nézetben behúzott nyíl mentén nyúl át.")
+            },
+            "kviz": "Melyik DAX függvény húzza át a kapcsolt táblából az ügyfél nevét?",
+            "opciok": ["A) MERGE()", "B) RELATED()", "C) JOIN()"],
+            "helyes": "B)"
+        },
+        "5. 🛡️ ÜRES ÉRTÉK MENTÉSE (NULL / NaN bombák hatástalanítása)": {
+            "sztori": "Ha egy mező üres (`NULL` / `None`), ne omoljon össze a matek, hanem legyen `0`!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df['osszeg'] = df['osszeg'].fillna(0)", "A `.fillna()` betömi a lyukakat a táblázatban."),
+                "🗄️ SQL": ("SELECT COALESCE(osszeg, 0) FROM tranzakciok", "Ha az első paraméter NULL, a másodikat adja vissza."),
+                "☕ Java": ("Optional.ofNullable(osszeg).orElse(0.0)", "Az `Optional` véd a rettegett `NullPointerException` ellen."),
+                "📊 Power BI (DAX)": ("Osszeg = COALESCE(SUM(Tabla[osszeg]), 0)", "Ugyanaz a parancs, mint SQL-ben: üres helyett 0-t mutat.")
+            },
+            "kviz": "Melyik parancs neve azonos az SQL-ben és a Power BI DAX-ban is az üres értékek cseréjére?",
+            "opciok": ["A) fillna()", "B) COALESCE()", "C) Optional()"],
+            "helyes": "B)"
+        },
+        "6. 🏆 RENDEZÉS & TOP LISTA (Ki a Top 3 vásárló?)": {
+            "sztori": "Rendezd csökkenő sorrendbe a költéseket, és csak az első 3-at mutasd!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df.sort_values('osszeg', ascending=False).head(3)", "`ascending=False` = csökkenő, `.head(3)` = első 3 sor."),
+                "🗄️ SQL": ("ORDER BY osszeg DESC LIMIT 3", "`DESC` = csökkenő (Descending), `LIMIT 3` = top 3."),
+                "☕ Java (Stream)": (".sorted(Comparator.reverseOrder()).limit(3)", "A `.limit(3)` itt is levágja a lista végét."),
+                "📊 Power BI (DAX)": ("TOPN(3, Tabla, Tabla[osszeg], DESC)", "Közvetlenül egy Top N virtuális táblát ad vissza.")
+            },
+            "kviz": "Mit jelent az SQL-ben és a DAX-ban is a `DESC` kulcsszó?",
+            "opciok": ["A) Csökkenő sorrendet (legnagyobbtól a legkisebbig).", "B) Növekvő sorrendet.", "C) A tábla leírását."],
+            "helyes": "A)"
+        },
+        "7. 🔀 DÖNTÉS / ELÁGAZÁS (VIP vagy Normál?)": {
+            "sztori": "Ha az összeg > 200.000 Ft, legyen 'VIP', különben 'Normál'!",
+            "parancsok": {
+                "🐍 Python": ("np.where(df['osszeg'] > 200000, 'VIP', 'Normál')", "Vagy egysoros Python: `'VIP' if x > 200000 else 'Normál'`"),
+                "🗄️ SQL": ("CASE WHEN osszeg > 200000 THEN 'VIP' ELSE 'Normál' END", "Az SQL-ben a `CASE WHEN ... END` a feltételes elágazás."),
+                "☕ Java": ("String szint = (osszeg > 200000) ? \"VIP\" : \"Normál\";", "Klasszikus `if / else` vagy rövidített `? :` operátor."),
+                "📊 Power BI (DAX)": ("IF(Tabla[osszeg] > 200000, \"VIP\", \"Normál\")", "Pontosan úgy működik, mint az Excel `HA` függvénye.")
+            },
+            "kviz": "Hogyan írjuk az `IF / ELSE` logikát egy SQL `SELECT` lekérdezésen belül?",
+            "opciok": ["A) IF ... ENDIF", "B) CASE WHEN ... THEN ... ELSE ... END", "C) SWITCH ... STOP"],
+            "helyes": "B)"
+        },
+        "8. 🧹 DUPLIKÁCIÓ-IRTÁS (Egyedi értékek kinyerése)": {
+            "sztori": "Szűrd ki a többször szereplő ügyfeleket vagy kategóriákat!",
+            "parancsok": {
+                "🐍 Python (Pandas)": ("df.drop_duplicates(subset=['ugyfel_id'])", "Vagy egyedi értékek listája: `df['kategoria'].unique()`"),
+                "🗄️ SQL": ("SELECT DISTINCT kategoria FROM tranzakciok", "A `DISTINCT` csak az egyedi sorokat hagyja meg."),
+                "☕ Java (Stream)": (".distinct()", "Vagy beteheted az elemeket egy `Set<String>` halmazba."),
+                "📊 Power BI (DAX)": ("DISTINCTCOUNT(Tabla[ugyfel_id])", "Megszámolja, hány különböző ügyfél vásárolt.")
+            },
+            "kviz": "Melyik parancs szerepel pontosan ugyanazzal a szóval (`distinct`) az SQL-ben és a Java Stream-ben is?",
+            "opciok": ["A) unique", "B) distinct", "C) drop_duplicates"],
+            "helyes": "B)"
+        }
+    }
+
+    mission = st.selectbox("🎯 Válassz műveletet (A programozás 90%-a ebből áll):", list(TOP_90_COMMANDS.keys()))
+    data = TOP_90_COMMANDS[mission]
+
+    st.info(f"📖 **Üzleti helyzet:** {data['sztori']}")
+
+    # 2x2-es kártyarács a 4 szoftver párhuzamos összehasonlításához
+    r1_c1, r1_c2 = st.columns(2)
+    r2_c1, r2_c2 = st.columns(2)
+    cards = [r1_c1, r1_c2, r2_c1, r2_c2]
+
+    for idx, (tech_name, (cmd, desc)) in enumerate(data["parancsok"].items()):
+        with cards[idx]:
+            st.subheader(tech_name)
+            lang_code = "python" if "Python" in tech_name else ("sql" if "SQL" in tech_name else ("java" if "Java" in tech_name else "dax"))
+            st.code(cmd, language=lang_code)
+            st.caption(f"💡 {desc}")
+
+    st.divider()
+    st.subheader("⚡ Gyors-teszt (+25 XP)")
+    st.write(f"**{data['kviz']}**")
+    q_ans = st.radio("Válaszd ki a helyes parancsot:", data["opciok"], key=f"top90_q_{mission}")
+
+    if st.button("🚀 Válasz ellenőrzése", key=f"top90_btn_{mission}"):
+        if q_ans.startswith(data["helyes"]):
+            st.success("🎯 **Telitalálat! (+25 XP)** Ez a parancs már a kisujjadban van!")
+            add_xp(25)
+        else:
+            st.error("❌ Nézd meg újra a fenti 4 kártyát, ott van a megoldás!")
+
