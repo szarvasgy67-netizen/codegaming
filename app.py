@@ -634,3 +634,192 @@ for u in ugyfelek:          # 1.000-szer fut
             else:
                 st.error("❌ Kilépési feltétel (Base Case) nélkül a függvény a végtelenségig hívná önmagát.")
 
+    # === 5. SORBA RENDEZÉS (QUICKSORT) ===
+    elif "Sorba rendezés" in algo_topic:
+        st.subheader("📊 Sorba rendezés: Lassú cserebere vs. QuickSort (Oszd meg és uralkodj!)")
+        st.info("💡 **Alapelv:** A `ORDER BY` és a `.sort_values()` a motorháztető alatt nem szomszédos elemeket cserélget (`O(n²)`), hanem **kiválaszt egy vezérelemet (Pivot)**, és kettévágja a listát (`O(n log n)`).")
+
+        with st.expander("⚙️ Hogyan csinálja ezt a QuickSort 3 lépésben?", expanded=True):
+            st.markdown("""
+            1. **Vezérelem (Pivot) választás:** Kiválaszt egy számot a listából (pl. `50.000 Ft`).
+            2. **Kettéválogatás:** Minden `50.000`-nél kisebb összeget balra dob, minden nagyobbat jobbra. *(Máris a végleges helyére került az `50.000`, és a bal oldaliaknak soha többé nem kell találkozniuk a jobb oldaliakkal!)*
+            3. **Ismétlés (Rekurzió):** Ugyanezt megcsinálja külön a bal kupacra és külön a jobb kupacra, amíg minden sorba nem áll.
+            """)
+
+        st.code("""# Pythonban a beépített .sort() / sorted() a Timsort (Merge + Insertion Sort) hibridet használja:
+tranzakciok.sort(key=lambda t: t["osszeg"], reverse=True)""", language="python")
+
+        q_sort = st.radio(
+            "Miért gyorsabb sokkal az 'Oszd meg és uralkodj' rendezés (QuickSort/Timsort), mint a szomszédos elemek cserélgetése (Bubble Sort)?",
+            [
+                "A) Mert a kettéosztás után a kisebb és nagyobb elemek csoportjait már soha nem kell egymással összehasonlítani.",
+                "B) Mert kitörli a páratlan számokat.",
+                "C) Mert csak 10 elemig működik."
+            ],
+            key="sort_q"
+        )
+        if st.button("📊 Rendezés ellenőrzése (+35 XP)", key="sort_btn"):
+            if q_sort.startswith("A)"):
+                st.success("🎯 **Telitalálat! (+35 XP)** Ez az 'Oszd meg és uralkodj' (Divide & Conquer) elv lényege!")
+                add_xp(35, "algo_quicksort")
+            else:
+                st.error("❌ Gondolj a Pivot elemre: ami tőle balra van, az biztosan kisebb annál, ami jobbra van!")
+
+    # === 6. GRÁFOK & ÚTVONALKERESÉS ===
+    elif "Gráfok" in algo_topic:
+        st.subheader("🕸️ Gráf-algoritmusok (BFS / Dijkstra): Rejtett kapcsolatok nyomában")
+        st.info("💡 **Alapelv:** A gráf csúcspontokból (számlák/ügyfelek) és élekből (utalások) áll. Banki csalásfigyelésnél ezzel derítjük fel, ha egy lopott összeg 4 strómanon keresztül visszajut az eredeti számlára!")
+
+        with st.expander("⚙️ Hogyan járja be a gráfot a Szélességi keresés (BFS)?", expanded=True):
+            st.markdown("""
+            * **Hullámterjedés (BFS):** Mint amikor kavicsot dobsz a vízbe. Először megnézi az összes **1 lépésre** lévő számlát (kinek utalt közvetlenül).
+            * **2. hullám:** Utána megnézi, azok kinek utaltak tovább (**2 lépés** távolság).
+            * **Meglátogatott lista (`visited` set):** Hogy ne körözzön végtelenségig egy körbeutalásnál (`A -> B -> C -> A`), egy Hash Set-ben feljegyzi, melyik számlán járt már!
+            """)
+
+        st.code("""# Gráf tárolása Hash Map-ben (Ki kinek utalt?):
+utalas_graf = {
+    "Szamla_A": ["Szamla_B", "Szamla_C"],
+    "Szamla_B": ["Szamla_D"],
+    "Szamla_C": ["Szamla_A"]  # <-- Körbeutalás! A 'visited' set fogja meg!
+}""", language="python")
+
+        q_graph = st.radio(
+            "Mi történne a gráfbejáró algoritmussal egy körbeutalásnál (`A -> B -> C -> A`), ha nem használnánk `visited` (meglátogatott) halmazt?",
+            [
+                "A) Végtelen ciklusba kerülne, mert újra és újra bejárná ugyanazt a kört.",
+                "B) Automatikusan leállna 3 lépés után.",
+                "C) Törölné a számlákat."
+            ],
+            key="graph_q"
+        )
+        if st.button("🕸️ Gráf-logika ellenőrzése (+35 XP)", key="graph_btn"):
+            if q_graph.startswith("A)"):
+                st.balloons()
+                st.success("🏆 **Mesteri! (+35 XP)** A `visited` Hash Set védi meg a gráf-algoritmusokat a köröktől!")
+                add_xp(35, "algo_graph")
+            else:
+                st.error("❌ Ha nem jegyzi fel, hol járt már, a `C -> A` utalásnál visszaugrik az elejére és sosem áll meg!")
+# --- 9. FÜL: MESTERVIZSGA ARÉNA (3 ÉLETTEL + OKLEVÉL) ---
+with tab9:
+    st.header("🎓 Mestervizsga Aréna: Puska nélkül, 3 élettel!")
+    st.write("Itt minden keveredik: **Python, SQL, Java, Power BI és Algoritmusok**. Válaszolj helyesen **5 egymást követő kérdésre**, és szerezd meg a Fintech CTO oklevelet!")
+
+    EXAM_QUESTIONS = [
+        {
+            "kategoria": "🗄️ SQL",
+            "kerdes": "Melyik záradékkal szűrünk az összesített értékekre (`SUM`, `COUNT`) a `GROUP BY` után?",
+            "opciok": ["A) WHERE", "B) HAVING", "C) DISTINCT"],
+            "helyes": "B)",
+            "magyarazat": "A `WHERE` a sorokat szűri csoportosítás előtt, a `HAVING` a kész csoportokat szűri utána."
+        },
+        {
+            "kategoria": "🐍 Python (Pandas)",
+            "kerdes": "Hogyan pótolod a hiányzó (`NaN` / `None`) értékeket `0`-val a `df['osszeg']` oszlopban?",
+            "opciok": ["A) df['osszeg'].fillna(0)", "B) df['osszeg'].dropna()", "C) df['osszeg'].unique()"],
+            "helyes": "A)",
+            "magyarazat": "A `.fillna(0)` kitölti az üres mezőket, míg a `.dropna()` törölné az egész sort."
+        },
+        {
+            "kategoria": "☕ Java",
+            "kerdes": "Mennyi lesz a `double x = 5 / 2;` kifejezés értéke Java-ban?",
+            "opciok": ["A) 2.5", "B) 2.0 (egész számú osztás miatt elvész a tizedes)", "C) Fordítási hiba"],
+            "helyes": "B)",
+            "magyarazat": "Két `int` osztása mindig egész számot (`2`) ad, csak utána alakul `2.0`-vá."
+        },
+        {
+            "kategoria": "📊 Power BI (DAX)",
+            "kerdes": "Melyik DAX függvény képes felülírni vagy törölni a riporton beállított szűrőket a számítás erejéig?",
+            "opciok": ["A) RELATED()", "B) CALCULATE()", "C) SUMX()"],
+            "helyes": "B)",
+            "magyarazat": "A `CALCULATE()` módosítja a szűrőkörnyezetet (Filter Context)."
+        },
+        {
+            "kategoria": "⚡ Hash Map / Big-O",
+            "kerdes": "Miért talál meg egy `set` vagy `dict` (`HashMap`) 10 millió elem közül is 1 lépésből (`O(1)`) egy kártyaszámot?",
+            "opciok": ["A) Mert abc-sorrendbe rendezi őket.", "B) Mert egy Hash-függvény kiszámolja a pontos memória-fiók címét, és rögtön odaugrik.", "C) Mert 10 processzormagot használ."],
+            "helyes": "B)",
+            "magyarazat": "A Hash-függvény közvetlen memória-indexet számol a kulcsból."
+        },
+        {
+            "kategoria": "🔍 Bináris keresés",
+            "kerdes": "Legfeljebb hány lépésből talál meg a bináris (felező) keresés egy elemet 1.000.000 rendezett adat közül?",
+            "opciok": ["A) Kb. 20 lépésből (O(log n))", "B) 500.000 lépésből", "C) 1.000.000 lépésből"],
+            "helyes": "A)",
+            "magyarazat": "Minden lépésben megfelezzük a keresési tartományt ($2^{20} \\approx 1.048.576$)."
+        },
+        {
+            "kategoria": "🗄️ SQL & DAX",
+            "kerdes": "Melyik függvény ad vissza tartalékértéket `NULL` (üres) esetén mind SQL-ben, mind DAX-ban?",
+            "opciok": ["A) COALESCE()", "B) OPTIONAL()", "C) IFNULL()"],
+            "helyes": "A)",
+            "magyarazat": "A `COALESCE(ertek, 0)` szabványos mindkét nyelvben."
+        },
+        {
+            "kategoria": "🕸️ Gráf-algoritmusok",
+            "kerdes": "Mi akadályozza meg a gráfbejáró algoritmust abban, hogy végtelen ciklusba kerüljön egy körbeutalásnál (`A -> B -> A`)?",
+            "opciok": ["A) A `visited` (meglátogatott) csúcsokat tároló Hash Set.", "B) A `LIMIT 10` parancs.", "C) A `ORDER BY` rendezés."],
+            "helyes": "A)",
+            "magyarazat": "A `visited` halmazban ellenőrizzük, jártunk-e már az adott számlán."
+        }
+    ]
+
+    # Vizsga állapot inicializálása
+    if "exam_lives" not in st.session_state:
+        st.session_state.exam_lives = 3
+    if "exam_score" not in st.session_state:
+        st.session_state.exam_score = 0
+    if "exam_q_idx" not in st.session_state:
+        st.session_state.exam_q_idx = 0
+    if "exam_order" not in st.session_state:
+        st.session_state.exam_order = random.sample(range(len(EXAM_QUESTIONS)), len(EXAM_QUESTIONS))
+
+    # Állapotsor (Életek és Haladás)
+    e1, e2, e3 = st.columns([1, 1, 1])
+    hearts = "❤️" * st.session_state.exam_lives + "🖤" * (3 - st.session_state.exam_lives)
+    e1.metric("Életek", hearts)
+    e2.metric("Helyes válaszok", f"{st.session_state.exam_score} / 5")
+    with e3:
+        if st.button("🔄 Új vizsga indítása"):
+            st.session_state.exam_lives = 3
+            st.session_state.exam_score = 0
+            st.session_state.exam_q_idx = 0
+            st.session_state.exam_order = random.sample(range(len(EXAM_QUESTIONS)), len(EXAM_QUESTIONS))
+            st.rerun()
+
+    st.divider()
+
+    # Vizsga állapotok kezelése
+    if st.session_state.exam_lives <= 0:
+        st.error("💀 **Elfogyott mind a 3 életed!** Kattints az **Új vizsga indítása** gombra, és próbáld újra!")
+    elif st.session_state.exam_score >= 5:
+        st.balloons()
+        st.success("🏆 **GRATULÁLOK! SIKERES MESTERVIZSGA (+100 XP)!** Teljesítetted mind az 5 kihívást!")
+        add_xp(100, "master_exam_passed")
+        st.markdown(f"""
+        ### 📜 Hivatalos Fintech & Webshop Masterclass Oklevél
+        * **Minősítés:** Junior / Medior Full-Stack & Data Architekt
+        * **Aktuális rang:** {rank_title}
+        * **Összegyűjtött XP:** {st.session_state.xp} XP
+        * **Elsajátított területek:** Python (Pandas), SQL, Java (Spring/Stream), Power BI (DAX), Algoritmusok & Big-O
+        """)
+    else:
+        q_real_idx = st.session_state.exam_order[st.session_state.exam_q_idx % len(EXAM_QUESTIONS)]
+        q_item = EXAM_QUESTIONS[q_real_idx]
+
+        st.subheader(f"{st.session_state.exam_score + 1}. kérdés • Témakör: {q_item['kategoria']}")
+        st.write(f"**{q_item['kerdes']}**")
+
+        exam_ans = st.radio("Válaszod:", q_item["opciok"], key=f"exam_radio_{st.session_state.exam_q_idx}")
+
+        if st.button("⚡ Válasz beküldése", key=f"exam_btn_{st.session_state.exam_q_idx}"):
+            if exam_ans.startswith(q_item["helyes"]):
+                st.session_state.exam_score += 1
+                st.session_state.exam_q_idx += 1
+                st.toast(f"✅ Helyes! {q_item['magyarazat']}")
+                st.rerun()
+            else:
+                st.session_state.exam_lives -= 1
+                st.session_state.exam_q_idx += 1
+                st.toast(f"❌ Rossz válasz! (-1 élet) Helyes: {q_item['helyes']}")
+                st.rerun()
