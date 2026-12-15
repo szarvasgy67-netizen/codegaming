@@ -807,8 +807,6 @@ with tab9:
             st.session_state.dynamic_exam_pool = generate_dynamic_exam_pool()
             st.rerun()
 
-    st.divider()
-
     # Állapotkezelés közvetlenül a text_area saját kulcsán (editor_key)!
     editor_key = f"editor_{sb_choice}"
     pool_key = f"sb_pool_{sb_choice}"
