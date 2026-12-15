@@ -710,7 +710,6 @@ with tab9:
     def generate_dynamic_exam_pool():
         pool = []
 
-        # 1. Kérdések átemelése a Nyomozás (MYSTERY_CASES) modulból
         for c in MYSTERY_CASES:
             helyes_szoveg = next(opt[3:] for opt in c["opciok"] if opt.startswith(c["helyes"]))
             rosszak = [opt[3:] for opt in c["opciok"] if not opt.startswith(c["helyes"])]
@@ -722,7 +721,6 @@ with tab9:
                 "magyarazat": c["magyarazat"]
             })
 
-        # 2. Kérdések átemelése a Kód-Röntgen (ARCHITECTURE_GUIDE) modulból
         for tech, g in ARCHITECTURE_GUIDE.items():
             helyes_szoveg = next(opt[3:] for opt in g["kviz_opciok"] if opt.startswith(g["kviz_helyes"]))
             rosszak = [opt[3:] for opt in g["kviz_opciok"] if not opt.startswith(g["kviz_helyes"])]
@@ -734,9 +732,7 @@ with tab9:
                 "magyarazat": g["kviz_magyarazat"]
             })
 
-        # 3. Kérdések átemelése a Top 90% Rosetta (ROSETTA_MISSIONS) modulból (48 variáció!)
         for m_name, m_data in ROSETTA_MISSIONS.items():
-            # Véletlenszerűen kiválaszt egy nyelvet, és rákérdez a szintaxisára
             techs = list(m_data["parancsok"].keys())
             chosen_tech = random.choice(techs)
             other_techs = [t for t in techs if t != chosen_tech]
@@ -751,7 +747,6 @@ with tab9:
                 "magyarazat": m_data["parancsok"][chosen_tech][1]
             })
 
-        # 4. Dinamikusan generált matek / algoritmus kérdések (minden indításkor más számokkal!)
         n_val = random.choice([100, 500, 2000, 5000])
         pool.append({
             "kategoria": "🐢 Big-O Sebesség",
@@ -770,7 +765,6 @@ with tab9:
             "magyarazat": f"Mivel mindkét szám `int`, a Java levágja a tizedesrészt ({a_int // b_int}), és csak utána teszi `double`-be."
         })
 
-        # Válaszok összekeverése minden kérdésnél
         final_questions = []
         for item in random.sample(pool, min(10, len(pool))):
             options = [item["helyes_valasz"]] + item["rossz_valaszok"]
@@ -784,7 +778,6 @@ with tab9:
             })
         return final_questions
 
-    # Vizsga állapot inicializálása
     if "exam_lives" not in st.session_state:
         st.session_state.exam_lives = 3
     if "exam_score" not in st.session_state:
@@ -794,7 +787,6 @@ with tab9:
     if "dynamic_exam_pool" not in st.session_state:
         st.session_state.dynamic_exam_pool = generate_dynamic_exam_pool()
 
-    # Állapotsor
     e1, e2, e3 = st.columns([1, 1, 1])
     hearts = "❤️" * st.session_state.exam_lives + "🖤" * (3 - st.session_state.exam_lives)
     e1.metric("Életek", hearts)
@@ -806,38 +798,42 @@ with tab9:
             st.session_state.exam_q_idx = 0
             st.session_state.dynamic_exam_pool = generate_dynamic_exam_pool()
             st.rerun()
-            
-    sb_choice = st.selectbox("🎯 Válassz kódépítő kihívást:", list(SANDBOX_CHALLENGES.keys()), key="sb_select")
-    sb = SANDBOX_CHALLENGES[sb_choice]
-    st.info(f"📋 **Küldetés:** {sb['feladat']}")
 
-    # Állapotkezelés közvetlenül a text_area saját kulcsán (editor_key)!
-    editor_key = f"editor_{sb_choice}"
-    pool_key = f"sb_pool_{sb_choice}"
+    st.divider()
 
-    if editor_key not in st.session_state:
-        st.session_state[editor_key] = ""
-    if pool_key not in st.session_state:
-        combined = sb["valodi_kockak"] + sb["csali_kockak"]
-        random.shuffle(combined)
-        st.session_state[pool_key] = combined
+    if st.session_state.exam_lives <= 0:
+        st.error("💀 **Elfogyott mind a 3 életed!** Kattints az **Új, véletlenszerű vizsgasor** gombra egy friss feladatsorhoz!")
+    elif st.session_state.exam_score >= 5:
+        st.balloons()
+        st.success("🏆 **GRATULÁLOK! SIKERES MESTERVIZSGA (+100 XP)!** Teljesítetted mind az 5 dinamikus kihívást!")
+        add_xp(100, f"master_exam_{st.session_state.xp}")
+        st.markdown(f"""
+        ### 📜 Hivatalos Fintech & Webshop Masterclass Oklevél
+        * **Minősítés:** Junior / Medior Full-Stack & Data Architekt
+        * **Aktuális rang:** {rank_title}
+        * **Összegyűjtött XP:** {st.session_state.xp} XP
+        * **Elsajátított területek:** Python (Pandas), SQL, Java (Spring/Stream), Power BI (DAX), Algoritmusok & Big-O
+        """)
+    else:
+        pool = st.session_state.dynamic_exam_pool
+        q_item = pool[st.session_state.exam_q_idx % len(pool)]
 
-    st.markdown("**🧱 Kattintható szó-kockák (50% valódi + 50% más nyelvű csali):**")
-    cols = st.columns(5)
-    for i, token in enumerate(st.session_state[pool_key]):
-        with cols[i % 5]:
-            if st.button(f"`{token}`", key=f"tok_{sb_choice}_{i}", use_container_width=True):
-                current_val = st.session_state[editor_key]
-                separator = " " if current_val and not current_val.endswith("\n") else ""
-                st.session_state[editor_key] = current_val + separator + token
+        st.subheader(f"{st.session_state.exam_score + 1}. kérdés • Témakör: {q_item['kategoria']}")
+        st.write(f"**{q_item['kerdes']}**")
+
+        exam_ans = st.radio("Válaszd ki a helyes megoldást:", q_item["opciok"], key=f"dyn_exam_{st.session_state.exam_q_idx}")
+
+        if st.button("⚡ Válasz beküldése", key=f"dyn_btn_{st.session_state.exam_q_idx}"):
+            if exam_ans == q_item["helyes_valasz"]:
+                st.session_state.exam_score += 1
+                st.session_state.exam_q_idx += 1
+                st.toast(f"✅ Helyes! {q_item['magyarazat']}")
                 st.rerun()
-
-    # Szerkeszthető kódablak (közvetlenül az editor_key-hez kötve, value nélkül!)
-    user_built_code = st.text_area(
-        "✍️ Kód-szerkesztő (A kockák ide pakolnak, de szabadon bele is írhatsz / javíthatsz!):",
-        height=110,
-        key=editor_key
-    )
+            else:
+                st.session_state.exam_lives -= 1
+                st.session_state.exam_q_idx += 1
+                st.toast(f"❌ Rossz válasz! (-1 élet) Helyes: {q_item['helyes_valasz']}")
+                st.rerun()
 
 # --- 10. FÜL: KÓD-LEGÓ SANDBOX (SAJÁT KÓD ÍRÁSA + 50% CSALI-SZAVAK) ---
 with tab10:
