@@ -1,9 +1,8 @@
 import random
 import pandas as pd
 import streamlit as st
+
 from rosetta_bank import ROSETTA_MISSIONS
-
-
 from tasks import (
     ARCHITECTURE_GUIDE,
     CEO_CRISES,
@@ -15,6 +14,8 @@ from tasks import (
 # --- 1. MEMÓRIA (SESSION STATE) ---
 if "xp" not in st.session_state:
     st.session_state.xp = 0
+if "completed_tasks" not in st.session_state:
+    st.session_state.completed_tasks = set()
 if "ceo_budget" not in st.session_state:
     st.session_state.ceo_budget = 100000
 if "ceo_reputation" not in st.session_state:
@@ -25,8 +26,25 @@ if "crisis_idx" not in st.session_state:
     st.session_state.crisis_idx = 0
 
 
-def add_xp(points: int) -> None:
+def add_xp(points: int, task_id: str | None = None) -> None:
+    if task_id:
+        if task_id in st.session_state.completed_tasks:
+            st.toast("ℹ️ Ezt a feladatot már teljesítetted (XP már jóváírva)!")
+            return
+        st.session_state.completed_tasks.add(task_id)
     st.session_state.xp += points
+    st.toast(f"🎉 +{points} XP jóváírva!")
+
+
+def get_rank_info(xp: int):
+    if xp < 100:
+        return "🌱 Gyakornok", xp / 100, "Következő szint: Junior (100 XP)"
+    elif xp < 250:
+        return "💻 Junior Fejlesztő", (xp - 100) / 150, "Következő szint: Medior (250 XP)"
+    elif xp < 450:
+        return "🏗️ Medior Architekt", (xp - 250) / 200, "Következő szint: Fintech CTO (450 XP)"
+    else:
+        return "👑 Fintech CTO (Mester)", 1.0, "Elérted a legmagasabb rangot!"
 
 
 # --- 2. GÉPEZETEK (ADATBETÖLTÉS) ---
@@ -57,27 +75,31 @@ st.set_page_config(
 df_tranzakciok, df_ugyfelek = get_base_data()
 
 st.title("🏦 Fintech & Webshop: A Programozás 90%-a")
-st.caption("Moduláris motor (`app.py`) + Adatbank (`tasks.py`) • Java • SQL • Python • Power BI")
+st.caption("Interaktív Masterclass • Java • SQL • Python • Power BI • Algoritmusok")
 
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("⭐ XP", f"{st.session_state.xp}")
-c2.metric("💰 CEO Tőke", f"${st.session_state.ceo_budget:,}")
-c3.metric("🛡️ Hírnév", f"{st.session_state.ceo_reputation}%")
-xray_mode = c4.toggle("🩻 Röntgen-mód", value=True)
+rank_title, rank_progress, rank_next = get_rank_info(st.session_state.xp)
 
+c1, c2, c3, c4, c5 = st.columns([1.2, 1, 1, 1, 1])
+c1.metric("🏅 Rang", rank_title)
+c2.metric("⭐ XP", f"{st.session_state.xp}")
+c3.metric("💰 CEO Tőke", f"${st.session_state.ceo_budget:,}")
+c4.metric("🛡️ Hírnév", f"{st.session_state.ceo_reputation}%")
+xray_mode = c5.toggle("🩻 Röntgen-mód", value=True)
+
+st.progress(rank_progress, text=f"{rank_next} | Teljesített feladatok: {len(st.session_state.completed_tasks)} db")
 st.divider()
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
-    "🧱 1. City Lego (6 Alapelv)",
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9 = st.tabs([
+    "🧱 1. City Lego",
     "🔍 2. Nyomozás",
     "💥 3. Káosz-mérnök",
     "💼 4. CEO Szimulátor",
-    "🏗️ 5. Kód-Röntgen (30 mp)",
-    "🛠️ 6. Hibakereső & Pipeline",
+    "🏗️ 5. Kód-Röntgen",
+    "🛠️ 6. Hibakereső",
     "⚡ 7. Top 90% & Nyelvtan",
-    "🧠 8. Algoritmus Aréna",
+    "🧠 8. Algoritmusok",
+    "🎓 9. Mestervizsga",
 ])
-
 
 # --- 1. FÜL: CITY LEGO ---
 with tab1:
@@ -101,8 +123,7 @@ with tab1:
         st.info(f"🩻 **Miért így működik?** {pillar['xray']}")
 
     if st.button("✅ Rögzítettem (+15 XP)"):
-        add_xp(15)
-        st.toast("+15 XP jóváírva!")
+        add_xp(15, f"lego_{pillar_name}")
 
 # --- 2. FÜL: NYOMOZÁS ---
 with tab2:
@@ -121,7 +142,7 @@ with tab2:
     if st.button("🔎 Nyom ellenőrzése"):
         if chosen_m.startswith(case["helyes"]):
             st.success(f"🎯 **Találat! (+25 XP)** {case['magyarazat']}")
-            add_xp(25)
+            add_xp(25, f"mystery_{st.session_state.mystery_idx}")
         else:
             st.error("❌ Nem ez a hiba oka. Próbálj egy másik opciót!")
 
@@ -160,14 +181,14 @@ with tab4:
         if chosen_c.startswith(crisis["helyes"]):
             st.balloons()
             st.success(f"🏆 **Helyes döntés! (+50 XP)** {crisis['siker_uzenet']}")
-            add_xp(50)
+            add_xp(50, f"crisis_{st.session_state.crisis_idx}")
         else:
             st.session_state.ceo_budget -= crisis["koltseg"]
             st.session_state.ceo_reputation = max(0, st.session_state.ceo_reputation - crisis["hirnev_buko"])
             st.error(
                 f"💸 **(-${crisis['koltseg']:,} | -{crisis['hirnev_buko']}% Hírnév)** {crisis['hiba_uzenet']}"
             )
-            st.rerun()
+
 
 # --- 5. FÜL: KÓD-RÖNTGEN (30 MP) ---
 with tab5:
