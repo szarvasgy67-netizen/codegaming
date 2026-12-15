@@ -366,17 +366,68 @@ with tab7:
 
     st.divider()
 
-    # === MONDATELEMZŐ KÓD-KIRAKÓ MINIJÁTÉK ===
-    st.subheader(f"🧩 Mondatelemző Kód-Kirakó ({data['kirako_nyelv']}) — +35 XP")
-    st.write(data["kirako_feladat"])
+    # === MONDATELEMZŐ KÓD-KIRAKÓ MINIJÁTÉK (MIND A 4 NYELVEN!) ===
+    st.subheader("🧩 Mondatelemző Kód-Kirakó (Válassz nyelvet!) — +35 XP")
 
-    helyes_sorrend = data["kirako_elemek"]
-    kevert_opciok = list(reversed(helyes_sorrend))
+    # Nyelvválasztó a kirakóhoz
+    kirako_tech = st.radio(
+        "Melyik nyelven szeretnéd összerakni a mondatot?",
+        list(data["parancsok"].keys()),
+        horizontal=True,
+        key=f"kirako_lang_{mission}"
+    )
+
+    # Automatikus mondatrész-bontás a választott nyelv parancsából (alany/állítmány/tárgy logika)
+    AUTO_PUZZLES = {
+        "1. 🎯 SZŰRÉS (Csak a VIP tételek kellenek)": {
+            "🐍 Python (Pandas)": ["df[ (Alany: táblázat nyitás)", "df['osszeg'] > 100000 (Feltétel)", "] (Zárás)"],
+            "🗄️ SQL": ["SELECT * (Állítmány + Tárgy)", "FROM tranzakciok (Honnan)", "WHERE osszeg > 100000 (Feltétel)"],
+            "☕ Java (Stream)": ["tranzakciok.stream() (Alany + Futószalag)", ".filter( (Állítmány)", "t -> t.getOsszeg() > 100000) (Mellékmondat)"],
+            "📊 Power BI (DAX)": ["VIP = CALCULATE( (Új alany + Állítmány)", "SUM(Tabla[osszeg]), (Tárgy)", "Tabla[osszeg] > 100000) (Feltétel)"]
+        },
+        "2. 🎯 TÖBBSZÖRÖS SZŰRÉS (ÉS / VAGY feltételek)": {
+            "🐍 Python (Pandas)": ["df[ (Alany)", "(df['statusz'] == 'Sikeres') (1. Feltétel)", "& (df['kat'] == 'Elektronika')] (ÉS + 2. Feltétel)"],
+            "🗄️ SQL": ["SELECT * FROM t (Alap lekérdezés)", "WHERE statusz = 'Sikeres' (1. Feltétel)", "AND kat = 'Elektronika' (2. Feltétel)"],
+            "☕ Java (Stream)": [".filter(t -> (Állítmány + Elem)", "t.isSikeres() (1. Feltétel)", "&& t.getKat().equals(\"Elektronika\")) (ÉS + 2. Feltétel)"],
+            "📊 Power BI (DAX)": ["Szurt = CALCULATE(SUM(T[osszeg]), (Alap számítás)", "T[statusz]=\"Sikeres\", (1. Feltétel)", "T[kat]=\"Elektronika\") (2. Feltétel)"]
+        },
+        "3. 🧮 ÖSSZESÍTÉS (Mennyi a bevétel kategóriánként?)": {
+            "🐍 Python (Pandas)": ["df (Alany)", ".groupby('kategoria') (1. Állítmány: csoportosítsd)", "['osszeg'] (Tárgy)", ".sum() (2. Állítmány: add össze)"],
+            "🗄️ SQL": ["SELECT kategoria, SUM(osszeg) (Állítmány + Tárgyak)", "FROM t (Honnan)", "GROUP BY kategoria (Csoportosítás)"],
+            "☕ Java (Stream)": ["lista.stream() (Alany + Futószalag)", ".collect( (Állítmány)", "groupingBy(T::getKat)) (Csoportosító szabály)"],
+            "📊 Power BI (DAX)": ["Ossz = SUMMARIZE(Tabla, (Új alany + Állítmány + Tábla)", "Tabla[kat], (Csoportosító oszlop)", "\"Bev\", SUM(Tabla[osszeg])) (Új oszlop + Összeg)"]
+        },
+        "4. 🔎 ÖSSZESÍTÉS UTÁNI SZŰRÉS (Csak a 500e Ft feletti kategóriák)": {
+            "🐍 Python (Pandas)": ["df.groupby('kat')['osszeg'].sum() (Alap összesítés)", ".loc[ (Szűrő nyitás)", "lambda x: x > 500000] (Utószűrő feltétel)"],
+            "🗄️ SQL": ["SELECT kat, SUM(osszeg) FROM t (Alap + Összeg)", "GROUP BY kat (Csoportosítás)", "HAVING SUM(osszeg) > 500000 (Utószűrő)"],
+            "☕ Java (Stream)": [".entrySet().stream() (Map futószalagra)", ".filter( (Állítmány)", "e -> e.getValue() > 500000) (Érték szűrés)"],
+            "📊 Power BI (DAX)": ["NagyKat = FILTER( (Új alany + Állítmány)", "VALUES(T[kat]), (Egyedi kategóriák)", "[OsszBevetel] > 500000) (Utószűrő feltétel)"]
+        },
+        "5. ➕ ÚJ OSZLOP / SZÁMÍTÁS (Bruttó ár = Nettó * 1.27)": {
+            "🐍 Python (Pandas)": ["df['brutto'] = (Cél-doboz)", "df['netto'] (Forrás-alany)", "* 1.27 (Művelet)"],
+            "🗄️ SQL": ["SELECT netto * 1.27 (Állítmány + Képlet)", "AS brutto (Új oszlopnév)", "FROM termekek (Honnan)"],
+            "☕ Java (Stream)": ["arak.stream() (Alany + Futószalag)", ".map( (Állítmány)", "ar -> ar * 1.27) (Átalakítás)"],
+            "📊 Power BI (DAX)": ["Brutto = (Új alany)", "Tabla[netto] (Tábla[Oszlop])", "* 1.27 (Művelet)"]
+        },
+        "6. 🔗 ÖSSZEKAPCSOLÁS (Tranzakció + Ügyfél neve)": {
+            "🐍 Python (Pandas)": ["pd.merge(tranz, ugyfel, (Állítmány + Két tábla)", "on='ugyfel_id', (Kapocs kulcs)", "how='left') (Illesztés módja)"],
+            "🗄️ SQL": ["SELECT * FROM tranz t (Alap tábla)", "LEFT JOIN ugyfel u (Kapcsolt tábla)", "ON t.ugyfel_id = u.id (Kapocs feltétel)"],
+            "☕ Java": ["tranzakcio (Alany)", ".getUgyfel() (1. Lépés: átlépés)", ".getNev() (2. Lépés: adat lekérés)"],
+            "📊 Power BI (DAX)": ["UgyfelNev = (Új alany)", "RELATED( (Állítmány)", "Ugyfel[nev]) (Tábla[Oszlop])"]
+        }
+    }
+
+    # Ha a 7-12. küldetés van kiválasztva, fallbackként használja a rosetta_bank alap kirakóját vagy a 4 nyelvű táblát
+    mission_puzzles = AUTO_PUZZLES.get(mission, {})
+    helyes_sorrend = mission_puzzles.get(kirako_tech, data["kirako_elemek"])
+
+    # Determinisztikus keverés (hogy ne mindig csak fordított sorrendben legyen)
+    kevert_opciok = helyes_sorrend[1:] + [helyes_sorrend[0]] if len(helyes_sorrend) > 1 else helyes_sorrend
 
     user_order = st.multiselect(
-        "Kattints rájuk a helyes mondattani sorrendben (1. lépéstől az utolsóig):",
+        f"Rakd helyes sorrendbe a(z) **{kirako_tech}** mondatrészeket (1. lépéstől az utolsóig):",
         options=kevert_opciok,
-        key=f"kirako_{mission}"
+        key=f"kirako_{mission}_{kirako_tech}"
     )
 
     if user_order:
@@ -384,15 +435,16 @@ with tab7:
         st.caption("👀 **Így áll össze a kódod eddig:**")
         st.code(
             assembled,
-            language="sql" if "SQL" in data["kirako_nyelv"] else ("python" if "Python" in data["kirako_nyelv"] else ("java" if "Java" in data["kirako_nyelv"] else "dax"))
+            language="sql" if "SQL" in kirako_tech else ("python" if "Python" in kirako_tech else ("java" if "Java" in kirako_tech else "dax"))
         )
 
-    if st.button("✅ Mondatszerkezet ellenőrzése", key=f"kirako_btn_{mission}"):
+    if st.button("✅ Mondatszerkezet ellenőrzése", key=f"kirako_btn_{mission}_{kirako_tech}"):
         if user_order == helyes_sorrend:
             st.balloons()
-            st.success("🏆 **Tökéletes mondatszerkezet! (+35 XP)** Pontosan így épül fel a kód!")
+            st.success(f"🏆 **Tökéletes {kirako_tech} mondatszerkezet! (+35 XP)**")
             add_xp(35)
         elif len(user_order) < len(helyes_sorrend):
             st.warning("⚠️ Még nem választottad ki az összes mondatrészt!")
         else:
             st.error("❌ A sorrend még nem stimmel! Nézd meg a fenti kártyákon a mondatrészeket.")
+
