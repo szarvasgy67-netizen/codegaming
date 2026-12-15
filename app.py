@@ -371,6 +371,13 @@ with tab7:
         | **🗄️ SQL** | `ÁLLÍTMÁNY + TÁRGY + HELYHATÁROZÓ + FELTÉTEL` | **`SELECT`** *(Állítmány)* **`nev`** *(Tárgy)* **`FROM ugyfelek`** *(Honnan?)* **`WHERE ...`** *(Feltétel)* |
         | **☕ Java** | `ALANY . ÁLLÍTMÁNY ( BEMENET -> KIMENET )` | **`stream`** *(Alany)* **`.map`** *(Állítmány)* **`(ar -> ar * 1.27)`** *(Miből -> Mi lesz)* |
         | **📊 DAX** | `ÚJ ALANY = ÁLLÍTMÁNY ( TÁRGY , FELTÉTEL )` | **`VIP =`** *(Új fogalom)* **`CALCULATE`** *(Állítmány)* **`(SUM(...), Szint="VIP")`** *(Mit, Feltétel)* |
+        
+        ---
+        ### 🧠 Miért pont ez a szórendjük? (A 4 nyelv "személyisége")
+        * **🐍 Python (Recept-logika):** Általános nyelv, meg kell szólítanod az eszközt (`pd` vagy `df`), beteszed a tálba az alapanyagot, majd fűszerezed a paraméterekkel (*hogyan* csinálja).
+        * **🗄️ SQL (Kívánságlista):** Nem érdekli a *hogyan*, csak a végeredmény. Élőbeszédszerűen azzal kezdi, **mit kérsz** (`SELECT`), utána mondja meg, **honnan** (`FROM`), és végül a **feltételt** (`WHERE`). *(Érdekesség: a gép hátulról előre hajtja végre!)*
+        * **☕ Java (Tárgy-láncolás):** Valódi objektumokban gondolkodik, nem táblázatokban. Birtokos szerkezettel lépkedsz egyik tárgyból a másikba (`tranzakcio.getUgyfel().getNev()`).
+        * **📊 DAX (Excel-egyenlet):** Előre összekötött adatmodellben él. Bal oldalon az új oszlop neve áll (`UgyfelNev =`), jobb oldalon a képlet – a kapcsolatokat már behúztad korábban, így csak hivatkozol rájuk (`RELATED`).
         """)
 
     mission = st.selectbox("🎯 Válassz műveletet (12 alapvető építőkő):", list(ROSETTA_MISSIONS.keys()), key="t7_mission")
@@ -389,12 +396,22 @@ with tab7:
             st.code(cmd, language=lang_code)
             st.caption(f"🧩 **Nyelvtan:** {desc}")
 
+    # --- ÚJ RÉSZ: MÉLYEBB LOGIKAI MAGYARÁZAT A KÁRTYÁK ALATT ---
+    with st.expander("💡 Miért így épülnek fel ezek az utasítások? (Fordítás emberi nyelvre)"):
+        st.markdown("""
+        Minden nyelv más programozási szemléletre épül. Így mondaná ki hangosan ugyanazt a feladatot a 4 nyelv:
+
+        * 🐍 **Python (Procedurális / Eszközközpontú):** *„Pandas, fogd ezt a táblázatot, és lépésről lépésre hajtsd végre rajta ezeket a műveleteket!”*
+        * 🗄️ **SQL (Deklaratív / Eredményközpontú):** *„Add ide ezeket az adatokat ebből a táblából, ezekkel a feltételekkel – te pedig (adatbázis) oldd meg, hogyan keresed ki!”*
+        * ☕ **Java (Objektumorientált / Tárgyközpontú):** *„Fogd ezt a konkrét objektumot, nyúlj bele a zsebébe a következő tárgyért, és kérd el annak a tulajdonságát!”*
+        * 📊 **Power BI / DAX (Funkcionális / Modellközpontú):** *„Ez az új fogalom legyen egyenlő azzal a számítással, ami a már előre összekötött táblákból következik!”*
+        """)
+
     st.divider()
 
     # === MONDATELEMZŐ KÓD-KIRAKÓ MINIJÁTÉK (MIND A 4 NYELVEN!) ===
     st.subheader("🧩 Mondatelemző Kód-Kirakó (Válassz nyelvet!) — +35 XP")
 
-    # Nyelvválasztó a kirakóhoz
     kirako_tech = st.radio(
         "Melyik nyelven szeretnéd összerakni a mondatot?",
         list(data["parancsok"].keys()),
@@ -402,7 +419,6 @@ with tab7:
         key=f"kirako_lang_{mission}"
     )
 
-    # Automatikus mondatrész-bontás a választott nyelv parancsából (alany/állítmány/tárgy logika)
     AUTO_PUZZLES = {
         "1. 🎯 SZŰRÉS (Csak a VIP tételek kellenek)": {
             "🐍 Python (Pandas)": ["df[ (Alany: táblázat nyitás)", "df['osszeg'] > 100000 (Feltétel)", "] (Zárás)"],
@@ -442,11 +458,9 @@ with tab7:
         }
     }
 
-    # Ha a 7-12. küldetés van kiválasztva, fallbackként használja a rosetta_bank alap kirakóját vagy a 4 nyelvű táblát
     mission_puzzles = AUTO_PUZZLES.get(mission, {})
     helyes_sorrend = mission_puzzles.get(kirako_tech, data["kirako_elemek"])
 
-    # Determinisztikus keverés (hogy ne mindig csak fordított sorrendben legyen)
     kevert_opciok = helyes_sorrend[1:] + [helyes_sorrend[0]] if len(helyes_sorrend) > 1 else helyes_sorrend
 
     user_order = st.multiselect(
@@ -472,6 +486,7 @@ with tab7:
             st.warning("⚠️ Még nem választottad ki az összes mondatrészt!")
         else:
             st.error("❌ A sorrend még nem stimmel! Nézd meg a fenti kártyákon a mondatrészeket.")
+
 
 # --- 8. FÜL: JÁTÉKOS ALGORITMUS ARÉNA (1/2 rész) ---
 with tab8:
