@@ -450,7 +450,7 @@ with tab7:
         else:
             st.error("❌ A sorrend még nem stimmel! Nézd meg a fenti kártyákon a mondatrészeket.")
 
-ó# --- 8. FÜL: JÁTÉKOS ALGORITMUS ARÉNA (1/2 rész) ---
+# --- 8. FÜL: JÁTÉKOS ALGORITMUS ARÉNA (1/2 rész) ---
 with tab8:
     st.header("🧠 Algoritmus Aréna: Hogyan gondolkodik a gép villámgyorsan?")
     st.write("Az egyetemi algoritmusokat itt nem száraz matekkal, hanem **lépésről lépésre lebontott gépi működéssel és sebesség-tesztekkel** érted meg!")
