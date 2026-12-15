@@ -65,13 +65,15 @@ xray_mode = c4.toggle("🩻 Röntgen-mód", value=True)
 
 st.divider()
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🧱 1. City Lego (6 Alapelv)",
     "🔍 2. Nyomozás",
     "💥 3. Káosz-mérnök",
     "💼 4. CEO Szimulátor",
     "🏗️ 5. Kód-Röntgen (30 mp)",
+    "🛠️ 6. Hibakereső & Pipeline",
 ])
+
 
 # --- 1. FÜL: CITY LEGO ---
 with tab1:
@@ -208,3 +210,123 @@ with tab5:
         else:
             st.error("❌ Nem egészen. Nézd meg újra a jobb oldali réteg-szkennert!")
 
+# --- 6. FÜL: HIBAKERESŐ & 4 TECHNOLÓGIA ÖSSZEKAPCSOLÁSA ---
+with tab6:
+    st.header("🛠️ Mestervizsga: Élő Hibakereső & End-to-End Pipeline")
+    st.write("Itt dől el a 7-es szint: javíts ki valós kódbugokat, és kösd össze a teljes vállalati adatfolyamot!")
+
+    mode = st.radio(
+        "Válassz játékmódot:",
+        ["🐛 1. Élő Hibakereső (Javítsd ki a kódot!)", "🔗 2. A 4 Technológia Összekapcsolása (End-to-End)"],
+        horizontal=True
+    )
+
+    st.divider()
+
+    # === JÁTÉKMÓD 1: ÉLŐ HIBAKERESŐ ===
+    if "Hibakereső" in mode:
+        st.subheader("🐛 Élő Kód-sebészet (+40 XP / hiba)")
+        st.info("Az alábbi kódrészletek éles rendszerben elszállnak vagy hibás eredményt adnak. Írd át a kódot a szerkesztőben, majd futtasd a tesztet!")
+
+        bug_choice = st.selectbox(
+            "Válassz egy elromlott modult:",
+            [
+                "🐍 Python / Pandas: Elromlott VIP bevétel számítás",
+                "🗄️ SQL: Hibás kategória-szűrés (HAVING csapda)",
+                "☕ Java: Kerekítési hiba a jutalékszámításban",
+            ]
+        )
+
+        # 1. PYTHON HIBA
+        if "Python" in bug_choice:
+            st.markdown("**Feladat:** A `osszeg_huf` oszlopban van egy `None` (hiányzó) érték, és csak a `'Sikeres'` státuszú sorokat szabad összeadni. Javítsd ki a kódot!")
+            default_py = """# HIBÁS KÓD: Kezeld a hiányzó értékeket (fillna) és szűrj a 'Sikeres' státuszra!
+df = df_tranzakciok.copy()
+sikeres_df = df[df["statusz"] == "Hibás"]
+osszesen = sikeres_df["osszeg_huf"].sum()
+"""
+            user_py = st.text_area("Szerkeszthető Python kód:", value=default_py, height=140, key="bug_py")
+
+            if st.button("▶️ Python kód futtatása és ellenőrzése"):
+                try:
+                    local_env = {"df_tranzakciok": df_tranzakciok.copy(), "pd": pd}
+                    exec(user_py, {}, local_env)
+                    eredmeny = local_env.get("osszesen", None)
+
+                    if eredmeny == 503500:
+                        st.success(f"🎯 **Tökéletes! (+40 XP)** A sikeres tranzakciók összege pontosan {eredmeny:,.0f} Ft!")
+                        add_xp(40)
+                    else:
+                        st.warning(f"⚠️ A kód lefutott, de az `osszesen` értéke `{eredmeny}` lett (elvárt: `503500`). Ellenőrizd a szűrést!")
+                except Exception as e:
+                    st.error(f"💥 Futási hiba: `{e}`")
+
+        # 2. SQL HIBA
+        elif "SQL" in bug_choice:
+            st.markdown("**Feladat:** Csak azokat a kategóriákat szeretnénk látni, ahol az összbevétel nagyobb, mint `200000`. Javítsd ki a hibás záradékot!")
+            default_sql = """SELECT kategoria, SUM(osszeg_huf) AS bevetel
+FROM tranzakciok
+GROUP BY kategoria
+WHERE SUM(osszeg_huf) > 200000;"""
+            user_sql = st.text_area("Szerkeszthető SQL lekérdezés:", value=default_sql, height=130, key="bug_sql")
+
+            if st.button("▶️ SQL lekérdezés ellenőrzése"):
+                clean_sql = " ".join(user_sql.upper().split())
+                if "HAVING SUM(OSSZEG_HUF) > 200000" in clean_sql and "WHERE SUM" not in clean_sql:
+                    st.success("🎯 **Szép munka! (+40 XP)** A `GROUP BY` utáni összesített szűréshez mindig `HAVING` kell, nem `WHERE`!")
+                    add_xp(40)
+                else:
+                    st.error("❌ Még hibás: a `WHERE` nem tud összesítő függvényre (`SUM`) szűrni. Használd a megfelelő záradékot a `GROUP BY` után!")
+
+        # 3. JAVA HIBA
+        elif "Java" in bug_choice:
+            st.markdown("**Feladat:** A `jutalek` változó értéke `0.0` lesz, mert a `5 / 100` egész számként osztódik. Javítsd ki úgy, hogy `0.05`-öt adjon!")
+            default_java = """public double jutalekSzamitas(double osszeg) {
+    double kulcs = 5 / 100;
+    return osszeg * kulcs;
+}"""
+            user_java = st.text_area("Szerkeszthető Java metódus:", value=default_java, height=130, key="bug_java")
+
+            if st.button("▶️ Java kód fordítása és tesztje"):
+                if "5.0" in user_java or "100.0" in user_java or "(double)" in user_java or "0.05" in user_java:
+                    st.success("🎯 **Fordítás sikeres! (+40 XP)** Lebegőpontos (`double`) osztással már pontosan 5%-ot számol a rendszer!")
+                    add_xp(40)
+                else:
+                    st.error("❌ A `5 / 100` továbbra is egész számú osztás marad (`0`). Használj tizedespontot (pl. `5.0 / 100`)!")
+
+    # === JÁTÉKMÓD 2: A 4 TECHNOLÓGIA ÖSSZEKAPCSOLÁSA ===
+    else:
+        st.subheader("🔗 Egy tranzakció útja a cégben (Java ➡️ SQL ➡️ Python ➡️ Power BI)")
+        st.write("Kattints végig a 4 állomáson, nézd meg, hogyan adja át egyik rendszer a másiknak az adatot, majd válaszolj a zárókérdésre!")
+
+        step_col1, step_col2, step_col3, step_col4 = st.columns(4)
+        with step_col1:
+            st.info("**1. ☕ Java (Webshop)**\n\nVásárló fizet ➡️ JSON kérés validálása ➡️ Mentés indítása")
+        with step_col2:
+            st.info("**2. 🗄️ SQL (Adatbázis)**\n\n`INSERT INTO tranzakciok` ➡️ Relációs táblák tárolása")
+        with step_col3:
+            st.info("**3. 🐍 Python (ETL)**\n\nAdatbázis kiolvasás ➡️ `fillna(0)` tisztítás ➡️ ÁFA számítás")
+        with step_col4:
+            st.info("**4. 📊 Power BI (Riport)**\n\n`CALCULATE` DAX mutatók ➡️ CEO döntéshozatal")
+
+        st.divider()
+        st.markdown("### 🧩 Architektúra-szimulátor: Hol szakad meg a lánc?")
+        st.write("Tegyük fel, hogy a **Java pénztár** sikeresen rögzít egy új utalást `NULL` (üres) összeggel, az **SQL** eltárolja, a **Python** nem tisztítja (`fillna` nélkül továbbengedi), és így jut el a **Power BI**-ba.")
+
+        pipeline_q = st.radio(
+            "Mi fog történni a lánc végén a Power BI riportban, ha a Python ETL nem tisztította az adatot?",
+            [
+                "A) A Power BI automatikusan kitörli a hibás ügyfelet az SQL adatbázisból.",
+                "B) Az átlagos kosárérték (`AVERAGE`) torzulni fog, vagy a DAX osztás hibát dobhat, miközben a CEO azt hiszi, minden rendben.",
+                "C) A Java szerver azonnal újraindul."
+            ],
+            key="pipeline_quiz"
+        )
+
+        if st.button("🚀 Adatfolyam ellenőrzése (+50 XP)"):
+            if pipeline_q.startswith("B)"):
+                st.balloons()
+                st.success("🏆 **Mesteri átlátás! (+50 XP)** Ez a 'Garbage In, Garbage Out' elv: ha az SQL/Python rétegben nem fogod meg a hibás adatot, a legszebb Power BI riport is hazudni fog!")
+                add_xp(50)
+            else:
+                st.error("❌ Gondold végig: a Power BI csak olvasni tudja az adatot, de a rossz bemenetből torz statisztikát számol.")
