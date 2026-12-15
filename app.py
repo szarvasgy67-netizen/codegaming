@@ -165,13 +165,46 @@ with tab4:
 
 # --- 5. FÜL: KÓD-RÖNTGEN (30 MP) ---
 with tab5:
-    st.header("🏗️ 30 Másodperces Kód-Röntgen")
-    st.write("Így olvass ki gyorsan egy idegen Streamlit appot, SQL lekérdezést vagy Power BI modellt:")
+    st.header("🏗️ Interaktív Kód-Röntgen: Mi micsoda a komplex kódban?")
+    st.write("Válassz egy éles, több rétegű kódot, kattints végig a röntgen-zónákon, majd oldd meg a mini-kihívást!")
 
     guide_key = st.selectbox("Válassz technológiát:", list(ARCHITECTURE_GUIDE.keys()))
     guide = ARCHITECTURE_GUIDE[guide_key]
 
-    for step in guide["lepesek"]:
-        st.markdown(f"- {step}")
+    st.info(f"💡 **Alapelv:** {guide['leiras']}")
 
-    st.code(guide["pelda"], language="sql" if "SQL" in guide_key else ("dax" if "Power BI" in guide_key else "python"))
+    lang = "python"
+    if "Java" in guide_key:
+        lang = "java"
+    elif "SQL" in guide_key:
+        lang = "sql"
+    elif "Power BI" in guide_key:
+        lang = "dax"
+
+    col_code, col_xray = st.columns([3, 2])
+
+    with col_code:
+        st.subheader("📄 Éles kódrészlet")
+        st.code(guide["pelda"], language=lang, line_numbers=True)
+
+    with col_xray:
+        st.subheader("🩻 Réteg-szkenner (Mi micsoda?)")
+        zona = st.radio(
+            "Válassz egy építőelemet a kód boncolásához:",
+            list(guide["terkep"].keys()),
+            key=f"xray_zone_{guide_key}"
+        )
+        st.success(guide["terkep"][zona])
+
+    st.divider()
+    st.subheader("🎯 Röntgen-teszt (+30 XP)")
+    st.write(f"**Kérdés:** {guide['kviz_kerdes']}")
+    valasz = st.radio("Válaszd ki a helyes választ:", guide["kviz_opciok"], key=f"xray_q_{guide_key}")
+
+    if st.button("🧪 Diagnózis ellenőrzése", key=f"xray_btn_{guide_key}"):
+        if valasz.startswith(guide["kviz_helyes"]):
+            st.success(f"✅ **Telitalálat! (+30 XP)** {guide['kviz_magyarazat']}")
+            add_xp(30)
+        else:
+            st.error("❌ Nem egészen. Nézd meg újra a jobb oldali réteg-szkennert!")
+
