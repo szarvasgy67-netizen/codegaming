@@ -806,6 +806,10 @@ with tab9:
             st.session_state.exam_q_idx = 0
             st.session_state.dynamic_exam_pool = generate_dynamic_exam_pool()
             st.rerun()
+            
+    sb_choice = st.selectbox("🎯 Válassz kódépítő kihívást:", list(SANDBOX_CHALLENGES.keys()), key="sb_select")
+    sb = SANDBOX_CHALLENGES[sb_choice]
+    st.info(f"📋 **Küldetés:** {sb['feladat']}")
 
     # Állapotkezelés közvetlenül a text_area saját kulcsán (editor_key)!
     editor_key = f"editor_{sb_choice}"
