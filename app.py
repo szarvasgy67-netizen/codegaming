@@ -851,7 +851,7 @@ with tab10:
             "tipp": "Szintaxis: `tabla[tabla['oszlop'] > ertek]['oszlop'].sum()`",
             "elvart_eredmeny": 970000
         },
-        "🗄️ SQL: Kategóriánkénti átlagbevétel (csökkenő sorrendben)": {
+        "🗄️ SQL: Kategóriánkénti átlagbevétel": {
             "nyelv": "sql",
             "feladat": "Állíts össze egy SQL lekérdezést, ami lekéri a `kategoria` és az átlagos (`AVG(osszeg_huf)`) összeget a `tranzakciok` táblából, kategóriánként csoportosítva!",
             "valodi_kockak": ["SELECT", "kategoria,", "AVG(osszeg_huf)", "FROM tranzakciok", "GROUP BY kategoria;"],
@@ -882,12 +882,11 @@ with tab10:
 
     st.info(f"📋 **Küldetés:** {sb['feladat']}")
 
-    # Állapotkezelés a kattintható szó-kockákhoz
-    state_key = f"sb_code_{sb_choice}"
+    editor_key = f"editor_{sb_choice}"
     pool_key = f"sb_pool_{sb_choice}"
 
-    if state_key not in st.session_state:
-        st.session_state[state_key] = ""
+    if editor_key not in st.session_state:
+        st.session_state[editor_key] = ""
     if pool_key not in st.session_state:
         combined = sb["valodi_kockak"] + sb["csali_kockak"]
         random.shuffle(combined)
@@ -898,26 +897,23 @@ with tab10:
     for i, token in enumerate(st.session_state[pool_key]):
         with cols[i % 5]:
             if st.button(f"`{token}`", key=f"tok_{sb_choice}_{i}", use_container_width=True):
-                separator = " " if st.session_state[state_key] and not st.session_state[state_key].endswith("\n") else ""
-                st.session_state[state_key] += separator + token
+                current_val = st.session_state[editor_key]
+                separator = " " if current_val and not current_val.endswith("\n") else ""
+                st.session_state[editor_key] = current_val + separator + token
                 st.rerun()
 
-    # Szerkeszthető kódablak (kézzel is beleírhatsz vagy javíthatsz!)
     user_built_code = st.text_area(
         "✍️ Kód-szerkesztő (A kockák ide pakolnak, de szabadon bele is írhatsz / javíthatsz!):",
-        value=st.session_state[state_key],
         height=110,
-        key=f"editor_{sb_choice}"
+        key=editor_key
     )
-    # Szinkronizáljuk a kézi módosítást a session_state-tel
-    st.session_state[state_key] = user_built_code
 
     b_col1, b_col2, b_col3 = st.columns([1.2, 1, 2])
     with b_col1:
         run_check = st.button("🚀 Kód futtatása & Kiértékelés (+50 XP)", key=f"sb_run_{sb_choice}", type="primary")
     with b_col2:
         if st.button("🗑️ Kód törlése / Újrakeverés", key=f"sb_clear_{sb_choice}"):
-            st.session_state[state_key] = ""
+            st.session_state[editor_key] = ""
             combined = sb["valodi_kockak"] + sb["csali_kockak"]
             random.shuffle(combined)
             st.session_state[pool_key] = combined
@@ -932,7 +928,6 @@ with tab10:
             st.warning("⚠️ Előbb rakj össze vagy írj be egy kódot a szerkesztőbe!")
         elif sb["nyelv"] == "python":
             try:
-                # Élő Python kiértékelés a valódi DataFrame-en!
                 local_ns = {"df_tranzakciok": df_tranzakciok.copy(), "pd": pd}
                 result = eval(code_clean, {}, local_ns)
                 if result == sb["elvart_eredmeny"]:
@@ -944,7 +939,6 @@ with tab10:
             except Exception as e:
                 st.error(f"💥 **Szintaktikai vagy futási hiba:** `{e}` — Ellenőrizd, nem maradt-e benne SQL/DAX csali-szó!")
         else:
-            # SQL, Java, DAX strukturális és kulcsszó-kiértékelés
             upper_code = " ".join(code_clean.upper().split())
             hianyzo = [req for req in sb["kotelezo_reszek"] if req not in upper_code]
             csali_talalat = [c for c in sb["csali_kockak"] if c.upper() in upper_code]
