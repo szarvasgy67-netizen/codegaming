@@ -897,7 +897,7 @@ with tab10:
     cols = st.columns(5)
     for i, token in enumerate(st.session_state[pool_key]):
         with cols[i % 5]:
-            if st.button(f"`{token}`", key=f"tok_{sb_choice}_{i}", use_container_width=True):
+            if st.button(f"`{token}`", key=f"tok_{sb_choice}_{i}", width="stretch"):
                 current_val = st.session_state[editor_key]
                 sep = " " if current_val and not current_val.endswith("\n") else ""
                 st.session_state[editor_key] = current_val + sep + token
@@ -952,4 +952,3 @@ with tab10:
                 st.balloons()
                 st.success("🏆 **TÖKÉLETES KÓD! (+50 XP)** Kiszűrted az összes csali-szót, és hibátlan szintaxist építettél!")
                 add_xp(50, f"sandbox_{sb_choice}")
-
