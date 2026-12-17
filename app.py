@@ -10,6 +10,45 @@ from tasks import (
     MYSTERY_CASES,
     SABOTAGE_SCENARIOS,
 )
+# --- EU-S JOGI NYILATKOZAT ÉS JELSZAVAS VÉDELEM ---
+def check_auth_and_terms():
+    """Jelszó és kötelező EU-s / oktatási nyilatkozat ellenőrzése."""
+    if st.session_state.get("authenticated", False):
+        return True
+
+    st.title("💻 SQL • Python • Power BI • Java Gyakorló")
+    st.subheader("Belépés és Kötelező Tájékoztató")
+
+    # EU AI Act, GDPR és Szoftverfejlesztési/Oktatási Disclaimer doboz
+    with st.container(border=True):
+        st.markdown("### 🇪🇺 Kötelező EU-s és Szakmai Tájékoztató")
+        st.markdown("""
+        * **Átláthatóság (EU AI Act – 2024/1689 rendelet 50. cikk):** Az alkalmazás automatizált / mesterséges intelligencia alapú algoritmusokat használ a programozási feladatok, SQL-lekérdezések, DAX-képletek és magyarázatok összeállításához. A generált kódok tartalmazhatnak szintaktikai, logikai vagy verzióeltérésből adódó hibákat.
+        * **Oktatási és technikai felelősségkizárás:** Ez az eszköz kizárólag egyéni tanulást és gyakorlást segítő segédanyag. **Nem helyettesíti** a hivatalos szoftverdokumentációkat és az akkreditált tananyagokat. A generált kódokat és lekérdezéseket éles (produkciós) adatbázisokon vagy rendszereken kizárólag alapos tesztelés után, saját felelősségre használd!
+        * **Adatvédelem (GDPR – 2016/679 rendelet):** Az alkalmazás nem gyűjt és nem tárol személyes adatokat vagy feltöltött üzleti adatbázisokat, a felület működéséhez kizárólag a munkamenet fenntartásához szükséges technikai munkamenet-azonosítókat (session state) használja.
+        """)
+
+        accepted = st.checkbox(
+            "Elolvastam és tudomásul vettem a fenti EU-s átláthatósági, adatvédelmi és szakmai feltételeket."
+        )
+
+    password = st.text_input("Hozzáférési jelszó", type="password", placeholder="Add meg a jelszót...")
+
+    if st.button("Belépés az alkalmazásba", type="primary"):
+        if not accepted:
+            st.warning("⚠️ A belépéshez el kell fogadnod a kötelező tájékoztatót!")
+        elif password == st.secrets["APP_PASSWORD"]:
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("❌ Hibás jelszó!")
+
+    return False
+
+# Ha nincs hitelesítve, megállítjuk az app futását
+if not check_auth_and_terms():
+    st.stop()
+# --------------------------------------------------
 
 # --- 1. MEMÓRIA (SESSION STATE) ---
 if "xp" not in st.session_state:
