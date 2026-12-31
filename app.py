@@ -864,33 +864,72 @@ with tab9:
         st.balloons()
         st.success("🏆 **GRATULÁLOK! SIKERES MESTERVIZSGA (+100 XP)!** Teljesítetted mind az 5 dinamikus kihívást!")
         add_xp(100, f"master_exam_{st.session_state.xp}")
-        st.markdown(f"""
-        ### 📜 Hivatalos Fintech & Webshop Masterclass Oklevél
-        * **Minősítés:** Junior / Medior Full-Stack & Data Architekt
-        * **Aktuális rang:** {rank_title}
-        * **Összegyűjtött XP:** {st.session_state.xp} XP
-        * **Elsajátított területek:** Python (Pandas), SQL, Java (Spring/Stream), Power BI (DAX), Algoritmusok & Big-O
-        """)
-    else:
-        pool = st.session_state.dynamic_exam_pool
-        q_item = pool[st.session_state.exam_q_idx % len(pool)]
 
-        st.subheader(f"{st.session_state.exam_score + 1}. kérdés • Témakör: {q_item['kategoria']}")
-        st.write(f"**{q_item['kerdes']}**")
+        st.subheader("🎓 Hivatalos Oklevél Kiállítása")
+        student_name = st.text_input("✍️ Írd be a neved az oklevélre:", value="Kovács Anna", key="cert_name_input")
+        today_str = "2026. 12. 31."
+        cert_id = f"FW-2026-{st.session_state.xp}-{random.randint(1000, 9999)}"
 
-        exam_ans = st.radio("Válaszd ki a helyes megoldást:", q_item["opciok"], key=f"dyn_exam_{st.session_state.exam_q_idx}")
+        # Látványos, arany-sötétkék prémium HTML oklevél (képernyőn és letöltve is gyönyörű!)
+        cert_html = f"""
+        <div style="
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border: 4px solid #f59e0b;
+            border-radius: 16px;
+            padding: 36px;
+            color: #f8fafc;
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            margin: 15px 0;
+        ">
+            <div style="color: #fbbf24; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; font-weight: bold;">
+                🏦 Fintech & Webshop Interactive Masterclass
+            </div>
+            <h1 style="color: #ffffff; font-size: 34px; margin: 12px 0; letter-spacing: 1px;">
+                HIVATALOS MESTERVIZSGA OKLEVÉL
+            </h1>
+            <p style="color: #cbd5e1; font-size: 16px; margin-bottom: 20px;">
+                Ezúton igazoljuk, hogy
+            </p>
+            <div style="
+                font-size: 32px;
+                font-weight: bold;
+                color: #fbbf24;
+                border-bottom: 2px solid #f59e0b;
+                display: inline-block;
+                padding: 4px 32px;
+                margin-bottom: 20px;
+            ">
+                {student_name}
+            </div>
+            <p style="color: #e2e8f0; font-size: 16px; max-width: 650px; margin: 0 auto 24px auto; line-height: 1.6;">
+                sikeresen teljesítette a <b>Full-Stack, Data & Enterprise Architektúra</b> vizsgakövetelményeket
+                (Python, SQL, Java, Power BI DAX, Algoritmusok, GitHub CI/CD, SaaS Élesítés & SAP S/4HANA Finance).
+            </p>
+            <div style="display: flex; justify-content: space-around; flex-wrap: wrap; background: rgba(255,255,255,0.06); border-radius: 10px; padding: 14px; margin-bottom: 20px;">
+                <div><span style="color: #94a3b8; font-size: 12px;">ELÉRT RANG</span><br><b>{rank_title}</b></div>
+                <div><span style="color: #94a3b8; font-size: 12px;">ÖSSZEGYŰJTÖTT XP</span><br><b>{st.session_state.xp} XP</b></div>
+                <div><span style="color: #94a3b8; font-size: 12px;">VIZSGA EREDMÉNY</span><br><b>5 / 5 (100%)</b></div>
+            </div>
+            <div style="color: #94a3b8; font-size: 12px; display: flex; justify-content: space-between; margin-top: 10px;">
+                <span>Kiállítva: {today_str}</span>
+                <span>Tanúsítvány ID: {cert_id}</span>
+            </div>
+        </div>
+        """
 
-        if st.button("⚡ Válasz beküldése", key=f"dyn_btn_{st.session_state.exam_q_idx}"):
-            if exam_ans == q_item["helyes_valasz"]:
-                st.session_state.exam_score += 1
-                st.session_state.exam_q_idx += 1
-                st.toast(f"✅ Helyes! {q_item['magyarazat']}")
-                st.rerun()
-            else:
-                st.session_state.exam_lives -= 1
-                st.session_state.exam_q_idx += 1
-                st.toast(f"❌ Rossz válasz! (-1 élet) Helyes: {q_item['helyes_valasz']}")
-                st.rerun()
+        st.markdown(cert_html, unsafe_allow_html=True)
+
+        full_download_html = f"<!DOCTYPE html><html lang='hu'><head><meta charset='UTF-8'><title>Oklevél - {student_name}</title></head><body style='background:#020617; padding:40px;'>{cert_html}</body></html>"
+
+        st.download_button(
+            label="📥 Prémium Oklevél Letöltése (Nyomtatható / PDF-be menthető)",
+            data=full_download_html,
+            file_name=f"Fintech_Masterclass_Oklevel_{student_name.replace(' ', '_')}.html",
+            mime="text/html",
+            type="primary"
+        )
 
 # --- 10. FÜL: KÓD-LEGÓ SANDBOX (SAJÁT KÓD ÍRÁSA + 50% CSALI-SZAVAK) ---
 with tab10:
