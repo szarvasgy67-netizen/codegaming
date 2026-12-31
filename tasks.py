@@ -344,5 +344,86 @@ CEO_CRISES = [
         "hirnev_buko": 35,
         "siker_uzenet": "Tranzakciós védelemmel és előzetes `SELECT`-tel megelőzted a tömeges adatvesztést!",
         "hiba_uzenet": "A `WHERE` nélküli módosítás az egész táblát érintette."
-    }
+    },
+    # === ÚJ TÉMÁK HOZZÁADÁSA (GITHUB, ÉLESÍTÉS, SAP) ===
+
+ARCHITECTURE_GUIDE["🐙 Éles GitHub & Fizetési Kapu (Python + Webhook + .env)"] = {
+    "leiras": "Egy fizetős weboldalon a bank/Stripe titkosított 'Webhook' üzenetben szól a szerverednek, ha megérkezett a pénz.",
+    "pelda": """import os, hmac, hashlib
+from decimal import Decimal
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET").encode()
+
+@app.route("/webhook/fizetes", methods=["POST"])
+def fizetes_feldolgozas():
+    alairas = request.headers.get("X-Signature", "")
+    elvart = hmac.new(WEBHOOK_SECRET, request.data, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(alairas, elvart):
+        abort(403)
+    osszeg = Decimal(str(request.json["amount"]))
+    if request.json["status"] == "succeeded" and osszeg > Decimal("0"):
+        return {"uzenet": "VIP aktivalva, szamla kiallitva"}, 200
+    return {"uzenet": "Sikertelen tranzakcio"}, 400""",
+    "terkep": {
+        "🔒 1. Környezeti változók (`os.getenv`)": "Sor: 6. A titkos kulcs a `.env` fájlból töltődik be, amit a `.gitignore` elrejt a GitHub elől.",
+        "🛡️ 2. Aláírás-ellenőrzés (`hmac.compare_digest`)": "Sorok: 10-13. Megakadályozza a hamis fizetési kéréseket.",
+        "💰 3. Fillérpontos matek (`Decimal`)": "Sor: 14. Pénzügyeknél tilos `float`-ot használni a kerekítési hibák miatt.",
+        "🧾 4. Üzleti automatizmus": "Sorok: 15-16. Csak valódi fizetés után aktiváljuk a VIP fiókot."
+    },
+    "kviz_kerdes": "Mi történne, ha kihagynánk a 10-13. sorban lévő digitális aláírás-ellenőrzést?",
+    "kviz_opciok": [
+        "A) Bárki küldhetne hamis POST kérést, és ingyen aktiválná magának a VIP fiókot.",
+        "B) A Python nem tudná beolvasni a `Decimal` csomagot.",
+        "C) A GitHub automatikusan törölné a repót."
+    ],
+    "kviz_helyes": "A)",
+    "kviz_magyarazat": "Aláírás-ellenőrzés nélkül a végpont nem tudja megkülönböztetni a valódi bankot egy támadótól."
+}
+
+LEGO_PILLARS["7. Külső Csomagok & API-k (import)"] = {
+    "java": 'import java.net.http.HttpClient;\nimport java.math.BigDecimal;\n// Függőségek: pom.xml (Maven)',
+    "sql": "-- Külső szerver elérése Linked Server / FDW segítségével:\nSELECT * FROM kulso_arfolyam.dbo.eur_huf;",
+    "python": 'import os, requests\nfrom decimal import Decimal\napi_kulcs = os.getenv("BANK_KEY")',
+    "dax": '// Power Query (M nyelv) külső API hívás:\nSource = Json.Document(Web.Contents("https://arfolyam.hu"))',
+    "xray": "Külső csomagokat (`import`) használunk, a titkos kulcsokat pedig `.env` fájlban rejtjük el a GitHub elől."
+}
+
+MYSTERY_CASES.append({
+    "cim": "6. Helyszín: GitHub Repó Szivárgás (Biztonság)",
+    "leiras": "A junior fejlesztő feltöltötte a kódot GitHubra, 5 perc múlva feltörték a cég fizetési fiókját.",
+    "opciok": [
+        "A) Nem tette bele a `.env` fájlt a `.gitignore`-ba, így kikerült a titkos API-kulcs.",
+        "B) Túl sok `import` utasítást használt.",
+        "C) Nem írt `README.md` fájlt."
+    ],
+    "helyes": "A)",
+    "magyarazat": "A `.gitignore` akadályozza meg, hogy a jelszavakat tartalmazó `.env` felkerüljön a nyilvános GitHubra."
+})
+
+SABOTAGE_SCENARIOS.append({
+    "nev": "💣 Szabotázs 5: Összeomló szerver GitHub feltöltés után",
+    "szint": "error",
+    "hiba": "ModuleNotFoundError: No module named 'pandas'",
+    "leiras": "A fejlesztő gépén futott a kód, de a felhő szerveren hiányzott a csomaglista.",
+    "kod": "# requirements.txt tartalma:\npandas==2.2.0\nrequests==2.31.0",
+    "nyelv": "python"
+})
+
+CEO_CRISES.append({
+    "cim": "Krízis #4: GDPR Adatvédelmi Bírság Fenyegetés",
+    "leiras": "Egy felhasználó kérte az adatai törlését, de nincs Adatkezelési tájékoztató és törlési funkció az oldalon.",
+    "opciok": [
+        "Opció 1: Bevezetjük a GDPR tájékoztatót, Cookie kezelőt és a 'Fiók törlése' funkciót.",
+        "Opció 2: Figyelmen kívül hagyjuk az e-mailt.",
+        "Opció 3: Átnevezzük a domaint, de az adatbázist változatlanul hagyjuk."
+    ],
+    "helyes": "Opció 1",
+    "koltseg": 60000,
+    "hirnev_buko": 40,
+    "siker_uzenet": "A GDPR megfelelőség helyreállítva, elkerültük a milliós hatósági bírságot!",
+    "hiba_uzenet": "A jogszabályok megsértése miatt a hatóság megbírságolta a céget."
+})
+
 ]
