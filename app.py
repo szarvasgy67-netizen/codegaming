@@ -1077,7 +1077,7 @@ with tab11:
         * **`import logging`**: Nem `print()`-et használunk élesben, hanem strukturált naplózást!
         """)
 
-       st.divider()
+    st.divider()
     st.subheader("🎲 Dinamikus GitHub & Szerver Incidens Szimulátor (+60 XP)")
 
     if "gh_dyn" not in st.session_state:
