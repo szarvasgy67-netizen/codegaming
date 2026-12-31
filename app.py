@@ -1309,121 +1309,91 @@ with tab13:
         """)
 
     st.divider()
-    st.subheader("🏭 Élő SAP Black Friday Integrációs Szimulátor (+70 XP)")
-    st.write("Black Friday van: egy vevő épp most nyomott rá a **Fizetés** gombra az utolsó darab `LAPTOP-PRO-2026` termékre, miközben az SAP szerver túlterhelt. Állítsd be a nagyvállalati backend viselkedését!")
+    st.subheader("🎲 Dinamikus Enterprise SAP & US Tőzsdei (SEC) Szimulátor (+75 XP)")
 
-    sap_c1, sap_c2 = st.columns([1.1, 1])
-    with sap_c1:
-        st.markdown("**📡 Kimenő SAP OData API Kérés (JSON):**")
-        st.code("""POST /sap/opu/odata/sap/API_STOCK_RESERVE
-Headers:
-  Authorization: Bearer SAP_BTP_TOKEN
-  X-Correlation-ID: "ORD-2026-88412"
-Body:
-  {
-    "Material": "LAPTOP-PRO-2026",
-    "Plant": "HU01_GYOR_RAKTÁR",
-    "Quantity": 1
-  }""", language="http")
+    def gen_sap_case():
+        scenarios = [
+            {
+                "cim": "🏭 Incidens #1: Black Friday SAP Készletfoglalás & Timeout",
+                "leiras": "A webshopból beérkezett az utolsó `LAPTOP-PRO-2026` rendelése, de az SAP OData API (`MM` modul) 5 másodperc után `Timeout` hibát dobott.",
+                "log_snippet": "POST /sap/opu/odata/sap/API_STOCK_RESERVE -> 504 Gateway Timeout\nX-Correlation-ID: ORD-2026-99104",
+                "opciok": [
+                    "Tranzakciós ROLLBACK: Megszakítom a rendelést, nem terhelem a kártyát, és naplózom az X-Correlation-ID-t.",
+                    "Levonom a pénzt a kártyáról, és másnap kézzel beírom Excelbe a rendelést.",
+                    "Közvetlen SQL INSERT-tel beírom a foglalást az éles PROD SAP adatbázisba."
+                ],
+                "helyes": "Tranzakciós ROLLBACK: Megszakítom a rendelést, nem terhelem a kártyát, és naplózom az X-Correlation-ID-t.",
+                "elemzes": {
+                    "Tranzakciós ROLLBACK": "✅ **Helyes ACID tranzakció-kezelés:** Mivel az SAP raktármodul (`MM`) nem igazolta vissza a foglalást, a teljes folyamat visszagördült (`ROLLBACK`). Nem adtál el nem létező árut, és a vevő kártyáját sem terhelted meg.",
+                    "Levonom a pénzt": "❌ **Üzleti és pénzügyi katasztrófa:** Készletfoglalás nélkül terhelted a kártyát. Ha közben más is megvette az utolsó darabot, nem tudod kiszállítani, és visszatérítési (chargeback) büntetést kapsz.",
+                    "Közvetlen SQL INSERT": "🚨 **Súlyos audit és adatbázis-sértés:** Soha nem írunk közvetlenül SQL-lel az SAP tábláiba (`ACDOCA` / `MARD`), mert megkerüli az SAP üzleti szabályait és tönkreteszi a könyvvizsgálói naplót!"
+                }
+            },
+            {
+                "cim": "📈 Incidens #2: Lezárt US Tőzsdei Negyedév (SEC 10-Q & SOX)",
+                "leiras": "A New York-i tőzsde (NYSE) nyitása előtt kiderült, hogy az európai leányvállalatnál kimaradt egy 1,5 millió dolláros számla, miközben a Q1 periódus (`OB52`) már le van zárva.",
+                "log_snippet": "SAP Ledger: 0L (US GAAP) | Period: 003/2026 [STATUS: CLOSED]\nCompliance: Sarbanes-Oxley (SOX) Section 404",
+                "opciok": [
+                    "Nyitott periódusban rögzítek egy auditált helyesbítő bizonylatot (Adjustment Entry) teljes indoklással.",
+                    "SQL UPDATE paranccsal átírom az összeget a lezárt Q1 ACDOCA táblában, hogy ne látszódjon a módosítás.",
+                    "Kihagyom a riportból, majd jövőre beleszámolom."
+                ],
+                "helyes": "Nyitott periódusban rögzítek egy auditált helyesbítő bizonylatot (Adjustment Entry) teljes indoklással.",
+                "elemzes": {
+                    "Nyitott periódusban": "✅ **SOX-kompatibilis megoldás:** A lezárt könyvelési periódust sosem nyitjuk fel utólagos átírásra. Egy új, auditált helyesbítő bizonylat megőrzi a teljes visszakövethetőséget (Audit Trail) az SEC könyvvizsgálók számára.",
+                    "SQL UPDATE paranccsal": "🚨 **Büntetőjogi kategória (SOX törvénysértés):** A lezárt főkönyvi adatok utólagos manipulálása az USA-ban bűncselekménynek számít, és azonnali tőzsdei felfüggesztéssel jár.",
+                    "Kihagyom a riportból": "❌ **Valótlan tőzsdei jelentés:** A szándékosan pontatlan SEC 10-Q gyorsjelentés megtéveszti a befektetőket és milliós SEC bírságot von maga után."
+                }
+            },
+            {
+                "cim": "🛡️ Incidens #3: Éles (`PROD`) Fejlesztői Jogosultság Kérés",
+                "leiras": "Egy fejlesztő azonnali írási jogot kér az éles (`PROD`) SAP pénzügyi táblákhoz, hogy gyorsan kijavítson egy árazási hibát.",
+                "log_snippet": "Request: WRITE_ACCESS -> SAP_PROD_FI_CO\nPolicy: Enterprise Separation of Duties (SoD)",
+                "opciok": [
+                    "Elutasítom: A javítást a DEV rendszerben kell elkészíteni, QAS-ban tesztelni, és jóváhagyott Transporttal telepíteni.",
+                    "Megadom neki a jogot 1 órára, mert megbízható kolléga.",
+                    "Elküldöm neki a PROD rendszergazda jelszavát chaten."
+                ],
+                "helyes": "Elutasítom: A javítást a DEV rendszerben kell elkészíteni, QAS-ban tesztelni, és jóváhagyott Transporttal telepíteni.",
+                "elemzes": {
+                    "Elutasítom": "✅ **Helyes Enterprise Governance:** A `DEV ➔ QAS ➔ PROD` pipeline és a *Separation of Duties* elve garantálja, hogy senki ne tudjon tesztelés és jóváhagyás nélkül éles pénzügyi kódot vagy adatot módosítani.",
+                    "Megadom neki a jogot": "❌ **Audit bukás (SoD sértés):** Egy nagyvállalatnál ugyanaz a személy nem fejleszthet kódot ÉS nem módosíthat éles pénzügyi adatokat – még 1 órára sem.",
+                    "Elküldöm neki": "🚨 **Kritikus kiberbiztonsági incidens:** Jelszavak megosztása miatt megszűnik a személyes felelősségre vonhatóság (nem tudni, ki mit kattintott)."
+                }
+            }
+        ]
+        return random.choice(scenarios)
 
-    with sap_c2:
-        st.markdown("**⚙️ Enterprise Architekt Döntések:**")
-        sap_order = st.selectbox(
-            "1. Milyen sorrendben hajtod végre a lépéseket?",
-            [
-                "Előbb levonom a pénzt a vevő kártyájáról, és majd éjszaka elküldöm az SAP-nak Excelben.",
-                "Szinkron OData API-val lefoglalom a készletet az SAP-ban, és csak sikeres foglalás után terhelem a kártyát."
-            ],
-            key="sap_ord_sel"
-        )
-        sap_timeout = st.selectbox(
-            "2. Az SAP szerver 5 másodperc után nem válaszol (`Timeout`). Mi történjen?",
-            [
-                "Tranzakciós ROLLBACK: Megszakítom a folyamatot, nem terhelem a kártyát, és naplózom az `X-Correlation-ID`-t.",
-                "Továbbengedem a rendelést, hátha lesz még a raktárban."
-            ],
-            key="sap_to_sel"
-        )
-        sap_hotfix = st.selectbox(
-            "3. Kiderül, hogy egy árazási képlet hibás az éles (`PROD`) SAP rendszerben. Hogyan javítod?",
-            [
-                "Belépek az éles PROD adatbázisba és átírom az árakat egy SQL UPDATE paranccsal.",
-                "Javítom a DEV környezetben, letesztelem a QAS-ban, majd jóváhagyott Transport Requesttel telepítem PROD-ba."
-            ],
-            key="sap_fix_sel"
-        )
+    if "sap_dyn_case" not in st.session_state:
+        st.session_state.sap_dyn_case = gen_sap_case()
 
-    if st.button("🏢 Enterprise Architektúra Tesztelése (+70 XP)", key="sap_sim_btn", type="primary"):
-        s_ok1 = sap_order.startswith("Szinkron")
-        s_ok2 = sap_timeout.startswith("Tranzakciós")
-        s_ok3 = sap_hotfix.startswith("Javítom")
+    if st.button("🔄 Új véletlenszerű Enterprise / SEC eset generálása", key="btn_new_sap"):
+        st.session_state.sap_dyn_case = gen_sap_case()
+        st.rerun()
 
-        if s_ok1 and s_ok2 and s_ok3:
+    sap_c = st.session_state.sap_dyn_case
+    st.info(f"**{sap_c['cim']}**\n\n{sap_c['leiras']}")
+    st.code(sap_c["log_snippet"], language="http")
+
+    sap_ans = st.radio("Válaszd ki a nagyvállalati architekt döntést:", sap_c["opciok"], key=f"sap_rad_{sap_c['cim']}")
+
+    if st.button("🏢 Döntés Végrehajtása & Audit Röntgen (+75 XP)", key="sap_dyn_run", type="primary"):
+        if sap_ans == sap_c["helyes"]:
             st.balloons()
-            st.success("🏆 **ENTERPRISE SOLUTION ARCHITECT! (+70 XP)** Megvédted a vállalatot a készlethiányos eladástól, biztosítottad az ACID tranzakciót, és betartottad a `DEV ➔ QAS ➔ PROD` szabályokat!")
-            add_xp(70, "enterprise_sap_architect_sim")
+            st.success("🏆 **ENTERPRISE & WALL STREET ARCHITEKT! (+75 XP)**")
+            add_xp(75, f"sap_dyn_{sap_c['cim'][:15]}")
         else:
-            st.error("💥 **AUDIT & ÜZLETI HIBA!** Egy nagyvállalatnál ez vagy eladhatatlan készlethiányhoz, vagy belső ellenőrzési (audit) bukáshoz vezetne!")
-    st.divider()
-    st.header("📈 US Tőzsdei SAP Financial Reporting (FI/CO, SOX & SEC)")
-    st.write("Ha a vállalatod az amerikai tőzsdén (NYSE / NASDAQ) szerepel, az SAP pénzügyi modulja (**SAP S/4HANA Finance**) nemcsak belső kimutatásokat készít, hanem a tőzsdefelügyelet (**SEC**) és a befektetők felé jelent.")
+            st.error("💥 **AUDIT VAGY ÜZLETI HIBA!** Nézd meg alul a Röntgen-elemzést:")
 
-    fin_c1, fin_c2 = st.columns(2)
+        # AKTÍV MAGYARÁZÓ RÉSZ
+        with st.expander("🩻 Aktív Röntgen-elemzés: Mi történt a választásod után?", expanded=True):
+            for prefix, explanation in sap_c["elemzes"].items():
+                if sap_ans.startswith(prefix):
+                    if explanation.startswith("✅"):
+                        st.success(explanation)
+                    elif explanation.startswith("⚠️"):
+                        st.warning(explanation)
+                    else:
+                        st.error(explanation)
 
-    with fin_c1:
-        with st.expander("🏦 1. SAP S/4HANA Universal Journal (`ACDOCA`)", expanded=True):
-            st.markdown("""
-            * **Egyetlen igazságforrás (Single Source of Truth):** A modern SAP HANA adatbázisban a pénzügyi könyvelés (`FI`) és a kontrolling (`CO`) egyetlen óriási táblában, az **`ACDOCA` (Universal Journal)** táblában él.
-            * **Párhuzamos könyvelés (Parallel Ledgers):** Egy amerikai tőzsdei cég egyszerre vezeti a könyveit helyi számvitel (pl. magyar/EU IFRS) ÉS amerikai tőzsdei szabvány (**US GAAP**) szerint, valós időben!
-            * **Valutaátváltás (FX Revaluation):** Mivel a leányvállalatok EUR-ban vagy HUF-ban számláznak, a negyedéves záráskor az SAP automatikusan **USD**-re konvertálja és konszolidálja a mérleget.
-            """)
-
-    with fin_c2:
-        with st.expander("⚖️ 2. SOX Törvény (Sarbanes-Oxley) & SEC Riporting", expanded=True):
-            st.markdown("""
-            * **SOX Megfelelőség (Belső kontroll):** Az amerikai törvény büntetőjogi felelősséget ró a CEO-ra és CFO-ra a számok valódiságáért. Ezért **minden egyes főkönyvi tétel visszakövethető** a konkrét számláig és a jóváhagyó személyig.
-            * **Szigorú Havi/Negyedéves Zárás (Period Close):** Amint lezárul a negyedév (**SEC Form 10-Q** vagy éves **10-K** jelentés), az SAP lezárja a könyvelési periódust (`OB52`) – utólag senki sem módosíthat vagy törölhet sort!
-            * **SAP Analytics Cloud / Power BI:** A tőzsdei gyorsjelentés (EPS, EBITDA, Cash Flow) közvetlenül a lezárt SAP HANA nézetekből (CDS Views) töltődik be.
-            """)
-
-    st.code("""-- Így néz ki egy nagyvállalati SAP HANA SQL / CDS lekérdezés az ACDOCA főkönyvi táblából (US GAAP riport):
-SELECT 
-    RBUKRS AS vallalat_kod,          -- Pl. 'US01' (New York HQ)
-    RACCT  AS fokonyvi_szamla,       -- Pl. '0040000000' (Árbevétel)
-    RWCUR  AS tranzakcio_deviza,     -- Pl. 'EUR'
-    SUM(HSL) AS osszeg_helyi,
-    SUM(KSL) AS osszeg_usd_konszolidalt -- Azonnali USD érték az SEC 10-Q jelentéshez!
-FROM ACDOCA
-WHERE RLDNR = '0L'                   -- Leading Ledger (US GAAP főkönyv)
-  AND GJAHR = '2026'                 -- Üzleti év
-  AND POPER = '003'                  -- Q1 záró periódus (Március)
-GROUP BY RBUKRS, RACCT, RWCUR;""", language="sql")
-
-    st.subheader("💼 US Tőzsdei CFO & SAP Financial Reporting Szimulátor (+75 XP)")
-    st.write("Holnap reggel 8:00-kor nyit a New York-i tőzsde (NYSE), és publikálni kell a negyedéves (**SEC 10-Q**) gyorsjelentést. Az európai leányvállalatnál találtak egy 2 millió dolláros le nem könyvelt számlát, miközben a Q1 periódus már le van zárva!")
-
-    sec_q1 = st.selectbox(
-        "1. Hogyan javítod ki a hibát az SAP-ban a SOX törvény megsértése nélkül?",
-        [
-            "Megkérek egy SQL adminisztrátort, hogy írja át a számot közvetlenül az ACDOCA táblában.",
-            "Nem nyúlunk a lezárt Q1-hez: az aktuális nyitott periódusban könyvelünk egy auditált helyesbítő bizonylatot (Adjustment Entry) teljes indoklással."
-        ],
-        key="sec_sox_q1"
-    )
-    sec_q2 = st.selectbox(
-        "2. Melyik főkönyvi nézetből (`Ledger`) kell lekérni a számokat az amerikai tőzsdefelügyelet (SEC) számára?",
-        [
-            "Az US GAAP szerinti konszolidált USD főkönyvből (Leading Ledger).",
-            "A helyi magyar ÁFA-bevallás táblájából, kézi Excel árfolyammal átszámolva."
-        ],
-        key="sec_sox_q2"
-    )
-
-    if st.button("📊 SEC 10-Q Tőzsdei Riport Jóváhagyása (+75 XP)", key="sec_sim_btn", type="primary"):
-        if sec_q1.startswith("Nem nyúlunk") and sec_q2.startswith("Az US GAAP"):
-            st.balloons()
-            st.success("🏆 **WALL STREET READY CFO & SAP ARCHITECT! (+75 XP)** Betartottad a SOX törvényt, megőrizted a könyvvizsgálói nyomvonalat (Audit Trail), és pontos US GAAP riportot adtál le az SEC-nek!")
-            add_xp(75, "us_sec_sap_reporting")
-        else:
-            st.error("🚨 **SEC & SOX BUKÁS!** Az adatbázis utólagos átírása vagy a nem US GAAP szerinti riport azonnali tőzsdei felfüggesztést és büntetőeljárást vonna maga után!")
 
