@@ -128,7 +128,7 @@ xray_mode = c5.toggle("🩻 Röntgen-mód", value=True)
 st.progress(rank_progress, text=f"{rank_next} | Teljesített feladatok: {len(st.session_state.completed_tasks)} db")
 st.divider()
 
-tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10, tab11, tab12, tab13 = st.tabs([
     "🧱 1. City Lego",
     "🔍 2. Nyomozás",
     "💥 3. Káosz-mérnök",
@@ -139,6 +139,9 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8, tab9, tab10 = st.tabs([
     "🧠 8. Algoritmusok",
     "🎓 9. Mestervizsga",
     "🧩 10. Kód-Legó Sandbox",
+    "🐙 11. GitHub & Importok",
+    "🚀 12. Élesítés & Üzlet",
+    "🏢 13. Nagyvállalati ERP (SAP)"
 ])
 
 
@@ -1002,3 +1005,125 @@ with tab10:
                 st.balloons()
                 st.success("🏆 **TÖKÉLETES KÓD! (+50 XP)** Kiszűrted az összes csali-szót, és hibátlan szintaxist építettél!")
                 add_xp(50, f"sandbox_{sb_choice}")
+# --- 11. FÜL: GITHUB & PYTHON CSOMAGOK (IMPORT) ---
+with tab11:
+    st.header("🐙 GitHub & Python Ökoszisztéma: Hogyan épül fel egy valódi repó?")
+    gh_col1, gh_col2 = st.columns(2)
+
+    with gh_col1:
+        st.subheader("📁 Kötelező fájlok a GitHub repóban")
+        st.markdown("""
+        * **`app.py` / `main.py`**: Maga a programkód.
+        * **`requirements.txt`**: A „bevásárlólista” (`pandas`, `requests`), amit a szerver a `pip install -r requirements.txt` paranccsal telepít.
+        * **`.env` (TITKOS!)**: Banki API-kulcsok, jelszavak. **SOHA nem töltjük fel GitHubra!**
+        * **`.gitignore`**: A biztonsági őr – megakadályozza, hogy a `.env` felkerüljön a netre.
+        * **`README.md`**: A projekt leírása.
+        """)
+
+    with gh_col2:
+        st.subheader("📦 Top Python `import` csomagok")
+        st.markdown("""
+        * **`import pandas as pd`**: Táblázatok és millió soros tranzakciók elemzése.
+        * **`import requests`**: API-hívások (árfolyamok, fizetési kapuk elérése).
+        * **`from decimal import Decimal`**: Fillérpontos pénzügyi számítás (`float` kerekítési hibák nélkül).
+        * **`import os`**: Titkos `.env` változók biztonságos kiolvasása (`os.getenv`).
+        * **`import json`**: Webes adatcsomagok kezelése.
+        """)
+
+    st.code("""import os, requests
+from decimal import Decimal
+
+STRIPE_KEY = os.getenv("STRIPE_API_KEY") # .env fájlból!
+arfolyam = Decimal(str(requests.get("https://arfolyam.hu").json()["HUF"]))""", language="python")
+
+    st.divider()
+    st.subheader("🛡️ GitHub Biztonsági & Repó Audit (+40 XP)")
+    gh_checks = st.multiselect(
+        "A junior fejlesztő feltöltötte a kódot GitHubra: a szerver `ModuleNotFoundError: requests` hibával leállt, és kiszivárgott a banki kulcs. Mi a **2 hiba**?",
+        [
+            "Nem hozta létre a `requirements.txt` fájlt a `requests` csomaggal.",
+            "Nem írta bele a `.env` fájlt a `.gitignore`-ba.",
+            "Túl sok kommentet írt a kódba."
+        ],
+        key="gh_audit_ms"
+    )
+    if st.button("🔍 Repó Audit beküldése (+40 XP)", key="gh_audit_btn"):
+        if len(gh_checks) == 2 and "Túl sok kommentet írt a kódba." not in gh_checks:
+            st.balloons()
+            st.success("🏆 **TÖKÉLETES AUDIT! (+40 XP)**")
+            add_xp(40, "github_repo_audit")
+        else:
+            st.error("❌ Pontosan a 2 hiányzó konfigurációs fájlt jelöld be!")
+
+# --- 12. FÜL: ÉLESÍTÉS & ÜZLET (A KÓDTÓL A BEVÉTELIG) ---
+with tab12:
+    st.header("🚀 Élesítés & Üzlet: Mi kell, hogy a kódból fizetős weboldal legyen?")
+    l_col1, l_col2 = st.columns(2)
+
+    with l_col1:
+        with st.expander("🌐 1. Szerver, Domain & SSL (HTTPS)", expanded=True):
+            st.markdown("""
+            * **Felhő szerver (Hosting):** AWS, Vercel vagy Streamlit Cloud, ahol 0–24-ben fut a kód.
+            * **Domain & SSL (HTTPS):** Saját webcím + titkosított kapcsolat (lakat ikon) – bankkártyás fizetéshez kötelező!
+            """)
+        with st.expander("💳 2. Fizetési Kapu & Számlázás", expanded=True):
+            st.markdown("""
+            * **Stripe / Barion / SimplePay:** Soha nem mi tároljuk a kártyaszámot (PCI-DSS szabály!), a szolgáltató **Webhook**-kal szól a kódunknak a sikeres fizetésről.
+            * **Számlázz.hu / Billingo API:** Automatikus e-számla kiállítás fizetés után.
+            """)
+
+    with l_col2:
+        with st.expander("🔒 3. Kiberbiztonság & Backup", expanded=True):
+            st.markdown("""
+            * **Jelszó-hashelés (`bcrypt`):** Jelszavakat sosem tárolunk sima szövegként.
+            * **Tűzfal (WAF) & Napi Backup:** Védelem támadások ellen + automatikus adatbázis-mentés.
+            """)
+        with st.expander("⚖️ 4. Jogi Védelem, GDPR & Szerzői Jog", expanded=True):
+            st.markdown("""
+            * **GDPR & ÁSZF:** Adatkezelési tájékoztató, Cookie kezelés, fiók törlésének joga.
+            * **Open Source Licencek:** Ellenőrizni kell, hogy a beépített csomagok (pl. MIT licenc) engedik-e az üzleti célú eladást!
+            """)
+
+    st.divider()
+    st.subheader("🎮 Interaktív Élesítési Checklist (+50 XP)")
+    c1 = st.checkbox("🔒 SSL (HTTPS) tanúsítvány aktiválása", key="chk_ssl")
+    c2 = st.checkbox("💳 Külső fizetési kapu (Stripe/Barion) Webhookkal", key="chk_pay")
+    c3 = st.checkbox("⚖️ GDPR tájékoztató + ÁSZF + Open Source licencek ellenőrzése", key="chk_gdpr")
+    c4 = st.checkbox("🛡️ Jelszó-hashelés és napi adatbázis-mentés (Backup)", key="chk_sec")
+
+    if st.button("🚀 Weboldal Élesítése (+50 XP)", key="launch_sim_btn", type="primary"):
+        if c1 and c2 and c3 and c4:
+            st.balloons()
+            st.success("🎉 **SIKERES INDULÁS! (+50 XP)** Az oldalad biztonságos és bevételt termel!")
+            add_xp(50, "saas_launch_complete")
+        else:
+            st.error("💥 **BLOKKOLT INDULÁS!** Valamelyik kritikus biztonsági vagy jogi lépés még hiányzik!")
+
+# --- 13. FÜL: NAGYVÁLLALATI ERP & SAP ---
+with tab13:
+    st.header("🏢 Nagyvállalati ERP & SAP: Így programoznak a multiknál")
+    st.table({
+        "Szempont": ["Központi rendszer", "Nyelvek", "Adatbázis", "Környezetek", "Audit & Jogok"],
+        "🚀 Startup Webshop": ["Egyedi web app + API-k", "Python, JS, SQL", "PostgreSQL / MySQL", "Local ➔ Prod", "Szabadabb hozzáférés"],
+        "🏢 Nagyvállalat (SAP)": ["SAP S/4HANA (Pénzügy, Raktár, HR)", "ABAP + Java / Python (SAP BTP)", "SAP HANA (In-Memory SQL)", "DEV ➔ QAS ➔ PROD", "Szigorú szerepkörök + teljes naplózás"]
+    })
+
+    st.info("🔌 **Webshop + SAP Integráció:** Rendeléskor a Python backend egy **OData / REST API** hívással lefoglalja a készletet az SAP-ban (`MM` modul) és lekönyveli a bevételt (`FI` modul). Ha elfogyott a készlet, `ROLLBACK` lép életbe.")
+
+    st.subheader("🧠 Multi Architekt Kihívás (+45 XP)")
+    erp_q = st.radio(
+        "Miért van a nagyvállalatoknál 3 elkülönített környezet (`DEV` ➔ `QAS` ➔ `PROD`), és miért nem írhat át egy fejlesztő közvetlenül egy számlát az éles (`PROD`) adatbázisban?",
+        [
+            "A) A szigorú pénzügyi auditálhatóság, a tesztelés (QAS) és a visszaélések megakadályozása miatt.",
+            "B) Mert az SAP nem támogatja az SQL-t.",
+            "C) Mert a DEV szerver csak hétvégén fut."
+        ],
+        key="erp_q_radio"
+    )
+    if st.button("🏢 ERP Válasz ellenőrzése (+45 XP)", key="erp_btn"):
+        if erp_q.startswith("A)"):
+            st.balloons()
+            st.success("🏆 **KIVÁLÓ! (+45 XP)** Ez a feladatkörök szétválasztásának (Separation of Duties) elve!")
+            add_xp(45, "enterprise_erp_sap")
+        else:
+            st.error("❌ Gondolj a könyvvizsgálati és biztonsági előírásokra!")
