@@ -345,6 +345,7 @@ CEO_CRISES = [
         "siker_uzenet": "Tranzakciós védelemmel és előzetes `SELECT`-tel megelőzted a tömeges adatvesztést!",
         "hiba_uzenet": "A `WHERE` nélküli módosítás az egész táblát érintette."
     },
+ ]
     # === ÚJ TÉMÁK HOZZÁADÁSA (GITHUB, ÉLESÍTÉS, SAP) ===
 
 ARCHITECTURE_GUIDE["🐙 Éles GitHub & Fizetési Kapu (Python + Webhook + .env)"] = {
