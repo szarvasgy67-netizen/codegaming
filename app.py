@@ -1278,4 +1278,66 @@ Body:
             add_xp(70, "enterprise_sap_architect_sim")
         else:
             st.error("💥 **AUDIT & ÜZLETI HIBA!** Egy nagyvállalatnál ez vagy eladhatatlan készlethiányhoz, vagy belső ellenőrzési (audit) bukáshoz vezetne!")
+    st.divider()
+    st.header("📈 US Tőzsdei SAP Financial Reporting (FI/CO, SOX & SEC)")
+    st.write("Ha a vállalatod az amerikai tőzsdén (NYSE / NASDAQ) szerepel, az SAP pénzügyi modulja (**SAP S/4HANA Finance**) nemcsak belső kimutatásokat készít, hanem a tőzsdefelügyelet (**SEC**) és a befektetők felé jelent.")
+
+    fin_c1, fin_c2 = st.columns(2)
+
+    with fin_c1:
+        with st.expander("🏦 1. SAP S/4HANA Universal Journal (`ACDOCA`)", expanded=True):
+            st.markdown("""
+            * **Egyetlen igazságforrás (Single Source of Truth):** A modern SAP HANA adatbázisban a pénzügyi könyvelés (`FI`) és a kontrolling (`CO`) egyetlen óriási táblában, az **`ACDOCA` (Universal Journal)** táblában él.
+            * **Párhuzamos könyvelés (Parallel Ledgers):** Egy amerikai tőzsdei cég egyszerre vezeti a könyveit helyi számvitel (pl. magyar/EU IFRS) ÉS amerikai tőzsdei szabvány (**US GAAP**) szerint, valós időben!
+            * **Valutaátváltás (FX Revaluation):** Mivel a leányvállalatok EUR-ban vagy HUF-ban számláznak, a negyedéves záráskor az SAP automatikusan **USD**-re konvertálja és konszolidálja a mérleget.
+            """)
+
+    with fin_c2:
+        with st.expander("⚖️ 2. SOX Törvény (Sarbanes-Oxley) & SEC Riporting", expanded=True):
+            st.markdown("""
+            * **SOX Megfelelőség (Belső kontroll):** Az amerikai törvény büntetőjogi felelősséget ró a CEO-ra és CFO-ra a számok valódiságáért. Ezért **minden egyes főkönyvi tétel visszakövethető** a konkrét számláig és a jóváhagyó személyig.
+            * **Szigorú Havi/Negyedéves Zárás (Period Close):** Amint lezárul a negyedév (**SEC Form 10-Q** vagy éves **10-K** jelentés), az SAP lezárja a könyvelési periódust (`OB52`) – utólag senki sem módosíthat vagy törölhet sort!
+            * **SAP Analytics Cloud / Power BI:** A tőzsdei gyorsjelentés (EPS, EBITDA, Cash Flow) közvetlenül a lezárt SAP HANA nézetekből (CDS Views) töltődik be.
+            """)
+
+    st.code("""-- Így néz ki egy nagyvállalati SAP HANA SQL / CDS lekérdezés az ACDOCA főkönyvi táblából (US GAAP riport):
+SELECT 
+    RBUKRS AS vallalat_kod,          -- Pl. 'US01' (New York HQ)
+    RACCT  AS fokonyvi_szamla,       -- Pl. '0040000000' (Árbevétel)
+    RWCUR  AS tranzakcio_deviza,     -- Pl. 'EUR'
+    SUM(HSL) AS osszeg_helyi,
+    SUM(KSL) AS osszeg_usd_konszolidalt -- Azonnali USD érték az SEC 10-Q jelentéshez!
+FROM ACDOCA
+WHERE RLDNR = '0L'                   -- Leading Ledger (US GAAP főkönyv)
+  AND GJAHR = '2026'                 -- Üzleti év
+  AND POPER = '003'                  -- Q1 záró periódus (Március)
+GROUP BY RBUKRS, RACCT, RWCUR;""", language="sql")
+
+    st.subheader("💼 US Tőzsdei CFO & SAP Financial Reporting Szimulátor (+75 XP)")
+    st.write("Holnap reggel 8:00-kor nyit a New York-i tőzsde (NYSE), és publikálni kell a negyedéves (**SEC 10-Q**) gyorsjelentést. Az európai leányvállalatnál találtak egy 2 millió dolláros le nem könyvelt számlát, miközben a Q1 periódus már le van zárva!")
+
+    sec_q1 = st.selectbox(
+        "1. Hogyan javítod ki a hibát az SAP-ban a SOX törvény megsértése nélkül?",
+        [
+            "Megkérek egy SQL adminisztrátort, hogy írja át a számot közvetlenül az ACDOCA táblában.",
+            "Nem nyúlunk a lezárt Q1-hez: az aktuális nyitott periódusban könyvelünk egy auditált helyesbítő bizonylatot (Adjustment Entry) teljes indoklással."
+        ],
+        key="sec_sox_q1"
+    )
+    sec_q2 = st.selectbox(
+        "2. Melyik főkönyvi nézetből (`Ledger`) kell lekérni a számokat az amerikai tőzsdefelügyelet (SEC) számára?",
+        [
+            "Az US GAAP szerinti konszolidált USD főkönyvből (Leading Ledger).",
+            "A helyi magyar ÁFA-bevallás táblájából, kézi Excel árfolyammal átszámolva."
+        ],
+        key="sec_sox_q2"
+    )
+
+    if st.button("📊 SEC 10-Q Tőzsdei Riport Jóváhagyása (+75 XP)", key="sec_sim_btn", type="primary"):
+        if sec_q1.startswith("Nem nyúlunk") and sec_q2.startswith("Az US GAAP"):
+            st.balloons()
+            st.success("🏆 **WALL STREET READY CFO & SAP ARCHITECT! (+75 XP)** Betartottad a SOX törvényt, megőrizted a könyvvizsgálói nyomvonalat (Audit Trail), és pontos US GAAP riportot adtál le az SEC-nek!")
+            add_xp(75, "us_sec_sap_reporting")
+        else:
+            st.error("🚨 **SEC & SOX BUKÁS!** Az adatbázis utólagos átírása vagy a nem US GAAP szerinti riport azonnali tőzsdei felfüggesztést és büntetőeljárást vonna maga után!")
 
