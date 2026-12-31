@@ -425,5 +425,3 @@ CEO_CRISES.append({
     "siker_uzenet": "A GDPR megfelelőség helyreállítva, elkerültük a milliós hatósági bírságot!",
     "hiba_uzenet": "A jogszabályok megsértése miatt a hatóság megbírságolta a céget."
 })
-
-]
