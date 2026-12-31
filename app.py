@@ -1077,46 +1077,56 @@ with tab11:
         * **`import logging`**: Nem `print()`-et használunk élesben, hanem strukturált naplózást!
         """)
 
-    st.divider()
-    st.subheader("🧪 Élő GitHub Push & Szerver Telepítés Szimulátor (+60 XP)")
-    st.write("A projektedben van egy `main.py` (ami használja a `requests` és `pandas` csomagokat) és egy titkos `.env` fájl. Állítsd be a két konfigurációs fájlt a `git push` előtt!")
+       st.divider()
+    st.subheader("🎲 Dinamikus GitHub & Szerver Incidens Szimulátor (+60 XP)")
+
+    if "gh_dyn" not in st.session_state:
+        st.session_state.gh_dyn = {
+            "secret_file": random.choice([".env", "bank_secret.pem", "aws_keys.json", "stripe_token.env"]),
+            "pkgs": random.sample(["pandas", "requests", "psycopg2", "stripe", "boto3", "openpyxl"], 2)
+        }
+
+    if st.button("🔄 Új véletlenszerű GitHub feladat generálása", key="btn_new_gh_dyn"):
+        st.session_state.gh_dyn = {
+            "secret_file": random.choice([".env", "bank_secret.pem", "aws_keys.json", "stripe_token.env"]),
+            "pkgs": random.sample(["pandas", "requests", "psycopg2", "stripe", "boto3", "openpyxl"], 2)
+        }
+        st.rerun()
+
+    gh_task = st.session_state.gh_dyn
+    st.info(f"📋 **Aktuális küldetés:** A `main.py` kódod importálja a **`{gh_task['pkgs'][0]}`** és **`{gh_task['pkgs'][1]}`** csomagokat, a titkos banki jelszavad pedig a **`{gh_task['secret_file']}`** fájlban van!")
 
     sim_c1, sim_c2 = st.columns(2)
     with sim_c1:
-        gitignore_input = st.text_area(
-            "🛡️ `.gitignore` tartalma (Mit tilts le a GitHub feltöltésből?):",
-            value="__pycache__/\n*.log",
-            height=100,
-            key="sim_gitignore"
-        )
+        gi_in = st.text_area("🛡️ `.gitignore` (Mit tilts le a GitHub elől?):", value="__pycache__/", height=95, key=f"gi_{gh_task['secret_file']}")
     with sim_c2:
-        req_input = st.text_area(
-            "📦 `requirements.txt` tartalma (Mit telepítsen a szerver?):",
-            value="streamlit==1.32.0",
-            height=100,
-            key="sim_req"
-        )
+        req_in = st.text_area("📦 `requirements.txt` (Mit telepítsen a szerver?):", value="streamlit", height=95, key=f"req_{gh_task['pkgs'][0]}")
 
-    if st.button("🚀 `git push` & Éles Szerver Indítása (+60 XP)", key="gh_sim_run", type="primary"):
-        gi_lines = [line.strip() for line in gitignore_input.splitlines()]
-        req_text = req_input.lower()
+    if st.button("🚀 `git push` & Élő Röntgen Elemzés (+60 XP)", key="gh_dyn_run", type="primary"):
+        gi_lines = [l.strip() for l in gi_in.splitlines()]
+        req_low = req_in.lower()
 
-        env_vedve = ".env" in gi_lines
-        pandas_ok = "pandas" in req_text
-        requests_ok = "requests" in req_text
+        secret_ok = gh_task["secret_file"] in gi_lines
+        missing_pkgs = [p for p in gh_task["pkgs"] if p not in req_low]
 
-        if not env_vedve:
-            st.error("🚨 **BIZTONSÁGI KATASZTRÓFA!** Nem tetted bele a `.env` fájlt a `.gitignore`-ba! A `git push` feltöltötte a banki kulcsokat a nyilvános GitHubra!")
-        elif not (pandas_ok and requests_ok):
-            hianyzo = []
-            if not pandas_ok: hianyzo.append("pandas")
-            if not requests_ok: hianyzo.append("requests")
-            st.warning(f"💥 **SZERVER ÖSSZEOMLÁS (`ModuleNotFoundError`)!** A `.env` biztonságban van, de a szerver leállt, mert hiányzik a `requirements.txt`-ből: `{', '.join(hianyzo)}`")
-        else:
+        if secret_ok and not missing_pkgs:
             st.balloons()
-            st.success("🏆 **HIBÁTLAN DEPLOYMENT! (+60 XP)** A `.env` titokban maradt a helyi gépen, a felhő szerver pedig sikeresen telepítette a `pandas` és `requests` csomagokat!")
-            add_xp(60, "github_live_deploy_sim")
+            st.success("🏆 **HIBÁTLAN DEPLOYMENT! (+60 XP)**")
+            add_xp(60, f"gh_dyn_{gh_task['secret_file']}_{gh_task['pkgs'][0]}")
+        else:
+            st.error("💥 **A DEPLOYMENT ELHASALT!** Nézd meg alul a Röntgen-elemzést:")
 
+        # AKTÍV MAGYARÁZÓ RÉSZ (MI TÖRTÉNIK A VÁLASZTÁSOD ALAPJÁN?)
+        with st.expander("🩻 Aktív Röntgen-elemzés: Mi történt pontosan a választásod után?", expanded=True):
+            if secret_ok:
+                st.success(f"✅ **`.gitignore` ellenőrzés:** Mivel beírtad a `{gh_task['secret_file']}` nevet, a Git figyelmen kívül hagyta feltöltéskor – a jelszavaid biztonságban maradtak a saját gépeden.")
+            else:
+                st.error(f"❌ **Kritikus biztonsági hiba:** Mivel a `{gh_task['secret_file']}` NEM szerepel a `.gitignore`-ban, a `git push` feltöltötte a nyilvános internetre! Automatizált hacker-botok másodpercek alatt ellopják a kulcsokat.")
+
+            if not missing_pkgs:
+                st.success(f"✅ **`requirements.txt` ellenőrzés:** A felhő szerver sikeresen lefuttatta a `pip install` parancsot a `{gh_task['pkgs'][0]}` és `{gh_task['pkgs'][1]}` csomagokra.")
+            else:
+                st.warning(f"⚠️ **Szerver leállás (`ModuleNotFoundError`):** A felhő szerver egy üres gép. Mivel kihagytad a `{', '.join(missing_pkgs)}` csomagot a `requirements.txt`-ből, a Python az `import` sornál azonnal összeomlott.")
 
 # --- 12. FÜL: ÉLESÍTÉS & ÜZLET (8.5/10 MÉLYSÉG - WEBHOOK & JOGI SZIMULÁTOR) ---
 with tab12:
@@ -1156,63 +1166,100 @@ with tab12:
             """)
 
     st.divider()
-    st.subheader("💳 Élő Stripe Webhook & Számlázó Backend Szimulátor (+65 XP)")
-    st.write("A fizetési kapu épp most küldte ezt a **JSON csomagot** a szerverednek. Állítsd be a backend feldolgozó szabályait, hogy ne verhessenek át hackerek és pontos legyen a könyvelés!")
+    st.subheader("🎲 Dinamikus Webhook & SaaS Bevétel Szimulátor (+65 XP)")
 
+    def gen_webhook_case():
+        cases = [
+            {
+                "nev": "🚨 Támadás: Hamisított aláírású fizetés",
+                "event_id": f"evt_{random.randint(10000,99999)}",
+                "type": "payment_intent.succeeded",
+                "sig_valid": False,
+                "is_duplicate": False,
+                "amount_cents": random.choice([990000, 1990000, 4990000]),
+                "helyes_akcio": "403 Forbidden: Elutasítom a kérést (hamis HMAC aláírás)."
+            },
+            {
+                "nev": "🔁 Hálózati hiba: Duplán érkező sikeres fizetés",
+                "event_id": f"evt_{random.randint(10000,99999)}_DUP",
+                "type": "payment_intent.succeeded",
+                "sig_valid": True,
+                "is_duplicate": True,
+                "amount_cents": random.choice([1490000, 2990000]),
+                "helyes_akcio": "200 OK (Idempotencia): Már feldolgoztam ezt az ID-t, nem adok dupla VIP-et."
+            },
+            {
+                "nev": "✅ Valódi új előfizetés (HUF fillérben)",
+                "event_id": f"evt_{random.randint(10000,99999)}",
+                "type": "payment_intent.succeeded",
+                "sig_valid": True,
+                "is_duplicate": False,
+                "amount_cents": random.choice([1290000, 2490000, 3990000]),
+                "helyes_akcio": "200 OK: Decimal(amount)/100 számlázás + VIP aktiválás."
+            }
+        ]
+        return random.choice(cases)
+
+    if "wh_dyn_case" not in st.session_state:
+        st.session_state.wh_dyn_case = gen_webhook_case()
+
+    if st.button("🔄 Új véletlenszerű Webhook csomag fogadása", key="btn_new_wh"):
+        st.session_state.wh_dyn_case = gen_webhook_case()
+        st.rerun()
+
+    wh = st.session_state.wh_dyn_case
     w_col1, w_col2 = st.columns([1.1, 1])
+
     with w_col1:
-        st.markdown("**📥 Bejövő HTTP POST JSON (Stripe Webhook):**")
-        st.code("""{
-  "event_id": "evt_9981273645",
-  "type": "payment_intent.succeeded",
-  "headers": {
-    "Stripe-Signature": "t=171982,v1=8f9a2c..."
-  },
-  "data": {
-    "amount_cents": 1990000,
-    "currency": "HUF",
-    "customer_email": "anna@pelda.hu"
-  }
-}""", language="json")
+        st.markdown("**📥 Bejövő HTTP POST JSON a szerveredre:**")
+        st.code(f"""{{
+  "event_id": "{wh['event_id']}",
+  "type": "{wh['type']}",
+  "security_check": {{
+    "hmac_signature_valid": {str(wh['sig_valid']).lower()},
+    "already_in_database": {str(wh['is_duplicate']).lower()}
+  }},
+  "data": {{
+    "amount_cents": {wh['amount_cents']},
+    "currency": "HUF"
+  }}
+}}""", language="json")
 
     with w_col2:
-        st.markdown("**⚙️ Backend Feldolgozó Beállítása:**")
-        sig_check = st.selectbox(
-            "1. Mit teszel legelőször a bejövő kéréssel?",
+        st.markdown("**⚙️ Mit csináljon a Python backend kódod?**")
+        wh_choice = st.radio(
+            "Válaszd ki a biztonságos és jogszerű reakciót:",
             [
-                "Azonnal aktiválom a VIP fiókot, mert 'succeeded' a státusz.",
-                "Ellenőrzöm a 'Stripe-Signature' HMAC aláírást a titkos kulccsal (403 hiba, ha hamis)."
+                "403 Forbidden: Elutasítom a kérést (hamis HMAC aláírás).",
+                "200 OK (Idempotencia): Már feldolgoztam ezt az ID-t, nem adok dupla VIP-et.",
+                "200 OK: Decimal(amount)/100 számlázás + VIP aktiválás.",
+                "Vak-aktiválás: Ha 'succeeded', azonnal VIP-et adok és float(amount)-tal számlázok."
             ],
-            key="wh_sig"
-        )
-        amount_calc = st.selectbox(
-            "2. A Stripe fillérben/centben (`1990000`) küldi az összeget. Hogyan számolod a számlát?",
-            [
-                "Decimal(amount_cents) / Decimal(100)  --> 19 900 Ft",
-                "float(amount_cents)  --> 1 990 000 Ft"
-            ],
-            key="wh_amt"
-        )
-        dup_check = st.selectbox(
-            "3. Mi történjen, ha az `evt_9981273645` azonosító már szerepel az adatbázisban?",
-            [
-                "Újra kiállítok egy számlát és meghosszabbítom még 1 évvel.",
-                "Idempotencia: Visszaküldök egy HTTP 200 OK-t, de nem dolgozom fel újra."
-            ],
-            key="wh_dup"
+            key=f"wh_rad_{wh['event_id']}"
         )
 
-    if st.button("⚡ Webhook Kód Élesítése & Tesztelése (+65 XP)", key="wh_sim_btn", type="primary"):
-        ok1 = sig_check.startswith("Ellenőrzöm")
-        ok2 = amount_calc.startswith("Decimal")
-        ok3 = dup_check.startswith("Idempotencia")
-
-        if ok1 and ok2 and ok3:
+    if st.button("⚡ Backend Válasz Futtatása & Röntgen (+65 XP)", key="wh_dyn_run", type="primary"):
+        is_right = (wh_choice == wh["helyes_akcio"])
+        if is_right:
             st.balloons()
-            st.success("🏆 **SENIOR BACKEND ARCHITEKT! (+65 XP)** Megállítottad a hamis kéréseket, fillérre pontosan számláztál, és kivédted a dupla jóváírást!")
-            add_xp(65, "webhook_saas_architecture")
+            st.success("🏆 **TÖKÉLETES BACKEND DÖNTÉS! (+65 XP)**")
+            add_xp(65, f"wh_dyn_{wh['event_id']}")
         else:
-            st.error("💥 **ÉLES HIBA!** Valamelyik beállítás miatt vagy egy hacker tudna ingyen VIP fiókot szerezni, vagy százszoros számlát állítanál ki!")
+            st.error("💥 **HIBÁS KEZELÉS!** Nézd meg alul, mi történt a rendszeredben:")
+
+        # AKTÍV MAGYARÁZÓ RÉSZ
+        with st.expander("🩻 Aktív Röntgen-elemzés: Mi történt a választásod után?", expanded=True):
+            if wh_choice.startswith("Vak-aktiválás"):
+                st.error("❌ **Súlyos pénzügyi és biztonsági hiba:** Egyrészt nem ellenőrizted az aláírást, másrészt `float`-tal és 100-zal való osztás nélkül számláztál – így százszoros összegű számlát küldtél ki a vevőnek!")
+            elif not wh["sig_valid"] and not wh_choice.startswith("403"):
+                st.error("❌ **Hacker támadás sikeres!** A `hmac_signature_valid` értéke `false` volt, tehát egy támadó hamisította a kérést. Mivel nem 403-as hibával dobtad vissza, ingyen adtál neki VIP hozzáférést.")
+            elif wh["is_duplicate"] and not wh_choice.startswith("200 OK (Idempotencia)"):
+                st.warning("⚠️ **Dupla jóváírás és dupla számla!** Az `already_in_database` értéke `true` volt (a Stripe hálózati hiba miatt újraküldte a csomagot). Mivel újra feldolgoztad, kétszer számláztál és dupla időtartamot írtál jóvá.")
+            elif wh["sig_valid"] and not wh["is_duplicate"] and not wh_choice.startswith("200 OK: Decimal"):
+                st.warning("⚠️ **Elveszett bevétel!** Ez egy teljesen legális, új, hitelesített fizetés volt, mégis elutasítottad vagy figyelmen kívül hagytad – a vevő fizetett, de nem kapta meg a szolgáltatást.")
+            else:
+                st.success(f"✅ **Helyes mérnöki logika:** Pontosan a bejövő JSON biztonsági mezői (`hmac_signature_valid={wh['sig_valid']}`, `already_in_database={wh['is_duplicate']}`) alapján jártál el, így a könyvelés és a biztonság is 100%-os.")
+
 
 # --- 13. FÜL: NAGYVÁLLALATI ERP & SAP (8.5/10 MÉLYSÉG - TRANZAKCIÓS SZIMULÁTOR) ---
 with tab13:
